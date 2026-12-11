@@ -1,1870 +1,1389 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>快意江湖｜刀鋒純文字武俠 RPG</title>
-<style>
-  :root {
-    --bg: #141210;
-    --bg-elev: #1c1916;
-    --bg-card: #24201b;
-    --bg-hover: #2e2922;
-    --border: #362f27;
-    --border-strong: #4d4236;
-    --text: #e8dfd3;
-    --text-muted: #9e9181;
-    --text-dim: #6e6356;
-    --accent: #d49b4b;
-    --accent-soft: rgba(212, 155, 75, 0.13);
-    --accent-border: rgba(212, 155, 75, 0.42);
-    --qi: #5ab9de;
-    --qi-soft: rgba(90, 185, 222, 0.13);
-    --danger: #df6b65;
-    --danger-soft: rgba(223, 107, 101, 0.14);
-    --success: #70be7e;
-    --success-soft: rgba(112, 190, 126, 0.14);
-    --font-sans: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
-    --font-serif: "Songti TC", "Noto Serif TC", "PMingLiU", Georgia, serif;
-  }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>刀鋒BLADE｜射雕風雲錄・文字武俠RPG</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root {
+      --bg-main: #0e0e11;
+      --bg-card: #16161b;
+      --bg-elevated: #1e1e26;
+      --border-color: #2e2a24;
+      --text-main: #e6dfd3;
+      --text-muted: #9a9284;
+      --accent: #d4af37;
+      --accent-soft: rgba(212, 175, 55, 0.14);
+      --danger: #d9534f;
+      --font-story: 16px;
+    }
+    [data-theme="sakura"] {
+      --bg-main: #fdf7f8;
+      --bg-card: #ffffff;
+      --bg-elevated: #faecef;
+      --border-color: #eed6dc;
+      --text-main: #3b282c;
+      --text-muted: #8a6d74;
+      --accent: #c85a76;
+      --accent-soft: rgba(200, 90, 118, 0.12);
+    }
+    [data-theme="bamboo"] {
+      --bg-main: #f3f7f4;
+      --bg-card: #ffffff;
+      --bg-elevated: #e7f0ea;
+      --border-color: #cde0d3;
+      --text-main: #1f3326;
+      --text-muted: #5b7564;
+      --accent: #2e7d5b;
+      --accent-soft: rgba(46, 125, 91, 0.12);
+    }
+    [data-theme="parchment"] {
+      --bg-main: #f9f4e8;
+      --bg-card: #fffdf7;
+      --bg-elevated: #f1e9d6;
+      --border-color: #dfd3b8;
+      --text-main: #332b1e;
+      --text-muted: #7a6d56;
+      --accent: #9c6b22;
+      --accent-soft: rgba(156, 107, 34, 0.12);
+    }
 
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body {
-    margin: 0;
-    padding: 0;
-    height: 100%;
-    background: var(--bg);
-    color: var(--text);
-    font-family: var(--font-sans);
-    overflow-x: hidden;
-  }
-  button, input { font-family: inherit; color: inherit; }
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: "Inter", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      margin: 0;
+      min-height: 100vh;
+    }
 
-  .app {
-    max-width: 720px;
-    margin: 0 auto;
-    height: 100dvh;
-    display: flex;
-    flex-direction: column;
-    background: var(--bg);
-    position: relative;
-  }
+    .story-font {
+      font-family: "Noto Serif TC", "Songti TC", "PMingLiU", Georgia, serif;
+      font-size: var(--font-story);
+      line-height: 1.85;
+    }
 
-  /* Minimal Top Header */
-  .topbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 11px 16px;
-    border-bottom: 1px solid var(--border);
-    background: var(--bg-elev);
-    flex-shrink: 0;
-  }
-  .title-wrap {
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
-    min-width: 0;
-  }
-  .app-name {
-    font-family: var(--font-serif);
-    font-size: 16px;
-    font-weight: 700;
-    color: var(--accent);
-    letter-spacing: 0.06em;
-    white-space: nowrap;
-  }
-  .char-sub {
-    font-size: 12px;
-    color: var(--text-muted);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .top-right {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-shrink: 0;
-  }
-  .qi-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 5px 11px;
-    border-radius: 999px;
-    border: 1px solid rgba(90, 185, 222, 0.45);
-    background: var(--qi-soft);
-    color: #93daf3;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    white-space: nowrap;
-  }
-  .qi-badge.low {
-    border-color: rgba(223, 107, 101, 0.55);
-    background: var(--danger-soft);
-    color: #f4a49f;
-  }
-  .qi-badge.inf {
-    border-color: rgba(112, 190, 126, 0.6);
-    background: var(--success-soft);
-    color: #9ce2a8;
-  }
-  .more-btn {
-    padding: 5px 10px;
-    border-radius: 999px;
-    border: 1px solid var(--border-strong);
-    background: var(--bg-card);
-    color: var(--text-muted);
-    font-size: 13px;
-    cursor: pointer;
-  }
-  .more-btn:hover { background: var(--bg-hover); color: var(--text); }
+    .card-surface {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+    }
 
-  /* Story Reading Area */
-  .story-scroll {
-    flex: 1;
-    overflow-y: auto;
-    padding: 18px 18px 28px;
-    scroll-behavior: smooth;
-  }
+    .elevated-surface {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-color);
+    }
 
-  .turn-entry {
-    margin-bottom: 24px;
-    animation: fadeIn 0.25s ease-out;
-  }
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(5px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
+    .accent-text { color: var(--accent); }
+    .accent-bg { background-color: var(--accent); color: #111; }
+    .accent-soft-bg { background-color: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent); }
+    .muted-text { color: var(--text-muted); }
 
-  .turn-header {
-    font-size: 12px;
-    color: var(--text-dim);
-    margin-bottom: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .turn-num {
-    color: var(--accent);
-    font-family: var(--font-serif);
-    font-weight: 600;
-  }
+    .btn-choice {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      transition: all 0.15s ease;
+    }
+    .btn-choice:hover:not(:disabled) {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+    .btn-choice:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
 
-  .chosen-line {
-    margin: 0 0 12px;
-    padding: 6px 12px;
-    border-left: 2px solid var(--accent);
-    background: rgba(212, 155, 75, 0.08);
-    color: #e2c596;
-    font-size: 13.5px;
-    border-radius: 0 8px 8px 0;
-  }
+    @keyframes marquee {
+      0% { transform: translateX(100%); }
+      100% { transform: translateX(-100%); }
+    }
+    .marquee-track {
+      display: inline-block;
+      white-space: nowrap;
+      animation: marquee 28s linear infinite;
+    }
+    .marquee-track:hover {
+      animation-play-state: paused;
+    }
 
-  .prose {
-    font-family: var(--font-serif);
-    font-size: 16.5px;
-    line-height: 1.9;
-    color: var(--text);
-    white-space: pre-line;
-  }
-
-  .sys-notes {
-    margin-top: 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-  }
-  .sys-note {
-    font-size: 13.5px;
-    font-style: italic;
-    color: var(--text-muted);
-  }
-  .sys-note.gain { color: #8ad397; }
-  .sys-note.loss { color: #eb8a85; }
-  .sys-note.info { color: #dfb16c; }
-
-  /* Inline Numbered Choices (Blade RPG signature style) */
-  .inline-choices {
-    margin-top: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .choice-item {
-    width: 100%;
-    text-align: left;
-    padding: 11px 13px;
-    border-radius: 10px;
-    border: 1px solid var(--border-strong);
-    background: var(--bg-card);
-    color: var(--text);
-    font-size: 14.5px;
-    line-height: 1.55;
-    cursor: pointer;
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
-    transition: border-color 0.15s, background 0.15s, transform 0.08s;
-  }
-  .choice-item:hover:not(:disabled) {
-    background: var(--bg-hover);
-    border-color: var(--accent);
-  }
-  .choice-item:active:not(:disabled) { transform: scale(0.99); }
-  .choice-item:disabled { opacity: 0.45; cursor: not-allowed; }
-  .c-idx {
-    font-weight: 700;
-    color: var(--accent);
-    flex-shrink: 0;
-  }
-  .c-tag {
-    color: var(--accent);
-    font-weight: 700;
-  }
-
-  .past-choices-summary {
-    margin-top: 8px;
-    font-size: 12px;
-    color: var(--text-dim);
-  }
-
-  /* Bottom Input Bar */
-  .input-dock {
-    padding: 10px 14px max(12px, env(safe-area-inset-bottom));
-    background: var(--bg-elev);
-    border-top: 1px solid var(--border);
-    flex-shrink: 0;
-  }
-  .qi-stop-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 9px 12px;
-    margin-bottom: 8px;
-    border-radius: 10px;
-    background: var(--danger-soft);
-    border: 1px solid rgba(223, 107, 101, 0.45);
-    font-size: 13px;
-    color: #f6b3af;
-  }
-  .input-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .map-trigger {
-    width: 38px;
-    height: 38px;
-    border-radius: 10px;
-    border: 1px solid var(--border-strong);
-    background: var(--bg-card);
-    font-size: 17px;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-  .map-trigger:hover { border-color: var(--accent); background: var(--bg-hover); }
-  .text-input {
-    flex: 1;
-    min-width: 0;
-    background: var(--bg);
-    border: 1px solid var(--border-strong);
-    border-radius: 10px;
-    padding: 9px 12px;
-    font-size: 14px;
-    color: var(--text);
-    outline: none;
-  }
-  .text-input:focus { border-color: var(--accent); }
-  .text-input::placeholder { color: var(--text-dim); }
-  .send-btn {
-    padding: 9px 14px;
-    border-radius: 10px;
-    border: 1px solid var(--accent-border);
-    background: var(--accent-soft);
-    color: var(--accent);
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    white-space: nowrap;
-  }
-  .send-btn:hover:not(:disabled) { background: rgba(212, 155, 75, 0.24); }
-  .send-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-
-  /* Onboarding (Exact Lite Flow: 俠士/俠女 + 名號🎲 + 踏入江湖) */
-  .intro-overlay {
-    position: absolute;
-    inset: 0;
-    background: var(--bg);
-    z-index: 30;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-  }
-  .hidden { display: none !important; }
-  .intro-box {
-    width: 100%;
-    max-width: 420px;
-    background: var(--bg-elev);
-    border: 1px solid var(--border-strong);
-    border-radius: 16px;
-    padding: 28px 22px;
-    box-shadow: 0 20px 50px rgba(0,0,0,0.55);
-  }
-  .intro-title {
-    font-family: var(--font-serif);
-    font-size: 28px;
-    font-weight: 700;
-    color: var(--accent);
-    text-align: center;
-    margin: 0 0 6px;
-    letter-spacing: 0.12em;
-  }
-  .intro-sub {
-    text-align: center;
-    font-size: 13px;
-    color: var(--text-muted);
-    margin: 0 0 24px;
-  }
-  .field-label {
-    display: block;
-    font-size: 13px;
-    color: var(--text-muted);
-    margin-bottom: 8px;
-    font-weight: 600;
-  }
-  .gender-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin-bottom: 18px;
-  }
-  .gender-btn {
-    padding: 11px;
-    border-radius: 10px;
-    border: 1px solid var(--border-strong);
-    background: var(--bg-card);
-    font-size: 15px;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  .gender-btn.active {
-    border-color: var(--accent);
-    background: var(--accent-soft);
-    color: var(--accent);
-  }
-  .name-row {
-    display: flex;
-    gap: 8px;
-    margin-bottom: 24px;
-  }
-  .dice-btn {
-    padding: 9px 12px;
-    border-radius: 10px;
-    border: 1px solid var(--border-strong);
-    background: var(--bg-card);
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    white-space: nowrap;
-  }
-  .dice-btn:hover { background: var(--bg-hover); }
-  .start-btn {
-    width: 100%;
-    padding: 13px;
-    border-radius: 10px;
-    border: none;
-    background: var(--accent);
-    color: #19140e;
-    font-size: 16px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    cursor: pointer;
-  }
-  .start-btn:hover { filter: brightness(1.07); }
-  .intro-foot {
-    text-align: center;
-    font-size: 12px;
-    color: var(--text-dim);
-    margin-top: 12px;
-  }
-
-  /* Modals */
-  .modal-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.72);
-    z-index: 50;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-  }
-  .modal-card {
-    width: 100%;
-    max-width: 480px;
-    max-height: 85dvh;
-    background: var(--bg-elev);
-    border: 1px solid var(--border-strong);
-    border-radius: 14px;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
-  .modal-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 13px 16px;
-    background: var(--bg-card);
-    border-bottom: 1px solid var(--border);
-  }
-  .modal-title {
-    font-family: var(--font-serif);
-    font-size: 16px;
-    font-weight: 700;
-    color: var(--accent);
-  }
-  .close-btn {
-    background: none;
-    border: none;
-    color: var(--text-muted);
-    font-size: 20px;
-    cursor: pointer;
-    padding: 2px 6px;
-  }
-  .modal-body {
-    padding: 16px;
-    overflow-y: auto;
-    font-size: 14px;
-  }
-
-  .card-sec {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 12px;
-    margin-bottom: 12px;
-  }
-  .card-sec h4 {
-    margin: 0 0 8px;
-    font-size: 13px;
-    color: var(--accent);
-  }
-  .row-between {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 8px 0;
-    border-bottom: 1px solid rgba(255,255,255,0.05);
-  }
-  .row-between:last-child { border-bottom: none; }
-  .mini-btn {
-    padding: 5px 10px;
-    border-radius: 7px;
-    border: 1px solid var(--border-strong);
-    background: var(--bg-hover);
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    white-space: nowrap;
-  }
-  .mini-btn.accent {
-    border-color: var(--accent-border);
-    background: var(--accent-soft);
-    color: var(--accent);
-  }
-  .mini-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-
-  .tab-bar {
-    display: flex;
-    gap: 4px;
-    padding: 6px 14px 0;
-    background: var(--bg-card);
-    border-bottom: 1px solid var(--border);
-  }
-  .tab-btn {
-    padding: 8px 10px;
-    border: none;
-    background: none;
-    color: var(--text-muted);
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    border-bottom: 2px solid transparent;
-  }
-  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
-
-  .toast {
-    position: fixed;
-    top: 60px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: #2b241d;
-    border: 1px solid var(--accent-border);
-    color: var(--text);
-    padding: 7px 15px;
-    border-radius: 999px;
-    font-size: 13px;
-    z-index: 80;
-    pointer-events: none;
-  }
-  .msg-err { color: #f4a49f; font-size: 12px; margin-top: 6px; }
-  .msg-ok { color: #9ce2a8; font-size: 12px; margin-top: 6px; }
-</style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 3px; }
+  </style>
 </head>
-<body>
-
-<div class="app">
-  <header class="topbar">
-    <div class="title-wrap">
-      <span class="app-name">快意江湖</span>
-      <span class="char-sub" id="hdr-sub">濃霧山林・第 1 回</span>
-    </div>
-    <div class="top-right">
-      <button type="button" class="qi-badge" id="btn-qi">💠 <span id="hdr-qi">40</span></button>
-      <button type="button" class="more-btn" id="btn-more">⋯</button>
-    </div>
-  </header>
-
-  <main class="story-scroll" id="story-scroll"></main>
-
-  <footer class="input-dock">
-    <div class="qi-stop-bar hidden" id="qi-stop-bar">
-      <span>真氣已盡，江湖暫停在最緊要的一刻。</span>
-      <button type="button" class="mini-btn accent" id="btn-open-qi">恢真氣</button>
-    </div>
-    <form class="input-row" id="action-form">
-      <button type="button" class="map-trigger hidden" id="btn-map" title="江湖輿圖">🧭</button>
-      <input type="text" class="text-input" id="user-input" maxlength="40" placeholder="點上方選項，或輸入數字／想做的事（40字內）" autocomplete="off" />
-      <button type="submit" class="send-btn" id="btn-send">送出</button>
-    </form>
-  </footer>
-
-  <!-- Minimal Onboarding matching play.bladerpg.com/lite.html -->
-  <div class="intro-overlay" id="intro-overlay">
-    <div class="intro-box">
-      <h1 class="intro-title">快意江湖</h1>
-      <p class="intro-sub">點一個號碼，江湖照著演</p>
-
-      <label class="field-label">你是</label>
-      <div class="gender-row">
-        <button type="button" class="gender-btn active" data-g="俠士">俠士</button>
-        <button type="button" class="gender-btn" data-g="俠女">俠女</button>
+<body data-theme="dark">
+  <div id="app" class="max-w-3xl mx-auto min-h-screen flex flex-col">
+    <!-- Top Marquee (江湖走馬燈) -->
+    <div id="marquee-bar" class="w-full overflow-hidden py-1.5 px-3 text-xs border-b" style="border-color: var(--border-color); background-color: var(--bg-card);">
+      <div class="marquee-track accent-text">
+        ❄️ 射雕前傳：牛家村風雪驚變，丘處玄立下十八年之約 ✦ 🦅 射雕正傳：嘉興醉仙樓遇郭青、黃絨，北丐洪九公現身破廟 ✦ ⚔️ 射雕後傳：終南山古墓楊越與小嵐女聯手，襄陽城頭共抗金輪法皇 ✦ 🎁 兌換碼「123456」可啟用無限真氣
       </div>
+    </div>
 
-      <label class="field-label" for="name-input">你的名號</label>
-      <div class="name-row">
-        <input type="text" id="name-input" class="text-input" maxlength="10" />
-        <button type="button" class="dice-btn" id="btn-dice">🎲 換一個</button>
+    <!-- Header -->
+    <header class="sticky top-0 z-30 backdrop-blur-md px-4 py-2.5 flex items-center justify-between border-b" style="border-color: var(--border-color); background-color: var(--bg-main);">
+      <div class="flex items-center gap-2.5">
+        <span class="text-lg font-bold tracking-wider accent-text">刀鋒 BLADE</span>
+        <span id="header-badge" class="text-[11px] px-2 py-0.5 rounded-full elevated-surface muted-text hidden sm:inline-block">射雕風雲錄</span>
       </div>
+      <div class="flex items-center gap-2">
+        <button id="btn-qi-modal" class="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium accent-soft-bg cursor-pointer" title="點擊查看真氣回復與輸入兌換碼">
+          <span>🍶</span>
+          <span id="qi-display">40</span>
+          <span id="qi-timer-badge" class="text-[10px] opacity-80"></span>
+        </button>
+        <div class="hidden sm:flex items-center gap-1 px-2.5 py-1 rounded-full text-xs elevated-surface muted-text">
+          <span>📜</span>
+          <span id="turn-display">第 0 回</span>
+        </div>
+        <button id="btn-settings" class="px-2.5 py-1 rounded-lg text-sm elevated-surface hover:opacity-80 cursor-pointer" title="天機設置">⚙️</button>
+      </div>
+    </header>
 
-      <button type="button" class="start-btn" id="btn-enter">⚔️ 踏入江湖</button>
-      <div class="intro-foot">贈送 40 點永久真氣・故事與進度自動保存</div>
-    </div>
-  </div>
-</div>
+    <!-- Main Content Area -->
+    <main class="flex-1 flex flex-col px-4 py-4">
+      <!-- SCREEN 1: 輪迴殿 / 開局建立角色 -->
+      <section id="screen-create" class="my-auto max-w-lg w-full mx-auto card-surface rounded-2xl p-6 shadow-xl">
+        <div class="text-center mb-5">
+          <div class="text-xs tracking-widest uppercase muted-text mb-1">第 1 步 / 共 1 步・踏入江湖</div>
+          <h1 class="text-2xl font-bold accent-text mb-2">建立名號</h1>
+          <p class="text-xs muted-text">橫跨射雕「前傳 ➔ 正傳 ➔ 後傳」三代江湖。你的選擇將決定武學成長、主支線走向與最終結局。</p>
+        </div>
 
-<!-- 恢真氣彈窗 -->
-<div class="modal-backdrop hidden" id="qi-modal">
-  <div class="modal-card">
-    <div class="modal-head">
-      <div class="modal-title">💠 恢真氣</div>
-      <button type="button" class="close-btn" data-close="qi-modal">&times;</button>
-    </div>
-    <div class="modal-body">
-      <div class="card-sec">
-        <h4>真氣餘額</h4>
-        <div class="row-between">
+        <div class="space-y-4">
+          <!-- World / Storyline Selector -->
           <div>
-            <div style="font-size:17px;font-weight:700;color:#93daf3;" id="qi-status-txt">40 點永久真氣</div>
-            <div style="font-size:12px;color:var(--text-muted);" id="qi-rule-txt">點選編號選項扣 1 點；自由打字行動扣 2 點。</div>
+            <label class="block text-xs font-medium muted-text mb-1.5">起始時代（貫穿前傳・正傳・後傳主支線）</label>
+            <select id="select-world-mode" class="w-full px-3.5 py-2.5 rounded-xl text-sm elevated-surface focus:outline-none cursor-pointer" style="color: var(--text-main);">
+              <option value="shediao_pre">❄️ 射雕前傳起手（牛家村風雪夜 ➔ 一路歷經正傳與後傳）</option>
+              <option value="shediao">🦅 射雕正傳起手（嘉興醉仙樓・郭青黃絨 ➔ 直通後傳）</option>
+              <option value="shediao_seq">⚔️ 射雕後傳起手（終南山古墓・楊越小嵐女・襄陽大戰）</option>
+              <option value="classic">🗡️ 快意江湖原味（濃霧山林篝火・可隨時切入射雕線）</option>
+            </select>
           </div>
-          <button type="button" class="mini-btn hidden" id="btn-off-inf">關閉無限</button>
-        </div>
-      </div>
 
-      <div class="card-sec">
-        <h4>恢復方式</h4>
-        <div class="row-between">
+          <!-- Gender -->
           <div>
-            <div style="font-weight:600;">🧘 靜坐調息</div>
-            <div style="font-size:12px;color:var(--text-muted);">順應呼吸吐納一個時辰，恢復 10 點真氣（冷卻 3 回）。</div>
+            <label class="block text-xs font-medium muted-text mb-1.5">身分</label>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button type="button" data-gender="俠士" class="gender-btn py-2.5 rounded-xl text-sm font-medium accent-soft-bg cursor-pointer">⚔️ 俠士</button>
+              <button type="button" data-gender="俠女" class="gender-btn py-2.5 rounded-xl text-sm font-medium btn-choice cursor-pointer">🗡️ 俠女</button>
+            </div>
           </div>
-          <button type="button" class="mini-btn accent" id="btn-meditate">調息</button>
-        </div>
-        <div class="row-between">
+
+          <!-- Name -->
           <div>
-            <div style="font-weight:600;">📜 江湖引薦禮</div>
-            <div style="font-size:12px;color:var(--text-muted);">領取一次性見面補貼 +20 點永久真氣。</div>
+            <label class="block text-xs font-medium muted-text mb-1.5">名號</label>
+            <div class="flex gap-2">
+              <input id="input-char-name" type="text" maxlength="12" value="沈硯" class="flex-1 px-3.5 py-2.5 rounded-xl text-sm elevated-surface focus:outline-none" style="color: var(--text-main);" placeholder="輸入你的江湖名號" />
+              <button type="button" id="btn-random-name" class="px-3.5 py-2.5 rounded-xl text-xs font-medium btn-choice cursor-pointer whitespace-nowrap">🎲 換一個</button>
+            </div>
           </div>
-          <button type="button" class="mini-btn accent" id="btn-gift">領取 +20</button>
-        </div>
-      </div>
 
-      <div class="card-sec" style="border-color:rgba(112, 190, 126, 0.45);">
-        <h4>🔐 管理者密碼・無限使用真氣</h4>
-        <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">
-          輸入管理者密碼可開啟無限真氣模式，行動與選擇皆不再扣除真氣。
-        </div>
-        <div class="input-row">
-          <input type="password" id="admin-pwd" class="text-input" placeholder="輸入管理者密碼" autocomplete="off" />
-          <button type="button" class="send-btn" id="btn-unlock">確認</button>
-        </div>
-        <div id="pwd-feedback"></div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- 更多 / 江湖筆記彈窗 -->
-<div class="modal-backdrop hidden" id="more-modal">
-  <div class="modal-card">
-    <div class="modal-head">
-      <div class="modal-title">📜 江湖記聞</div>
-      <button type="button" class="close-btn" data-close="more-modal">&times;</button>
-    </div>
-    <div class="tab-bar" id="more-tabs">
-      <button type="button" class="tab-btn active" data-t="me">近況</button>
-      <button type="button" class="tab-btn" data-t="quests">委託</button>
-      <button type="button" class="tab-btn" data-t="bag">行囊</button>
-      <button type="button" class="tab-btn" data-t="npc">人物</button>
-      <button type="button" class="tab-btn" data-t="sys">重開</button>
-    </div>
-    <div class="modal-body" id="more-body"></div>
-  </div>
-</div>
-
-<!-- 輿圖彈窗 -->
-<div class="modal-backdrop hidden" id="map-modal">
-  <div class="modal-card">
-    <div class="modal-head">
-      <div class="modal-title">🧭 江湖輿圖</div>
-      <button type="button" class="close-btn" data-close="map-modal">&times;</button>
-    </div>
-    <div class="modal-body" id="map-body"></div>
-  </div>
-</div>
-
-<script>
-(() => {
-  "use strict";
-
-  const SAVE_KEY = "kuaiyi_jianghu_lite_v1";
-  const NAMES_M = ["沈孤鴻", "顧長風", "葉無塵", "陸沉舟", "謝玄夜", "蕭寒聲", "裴青崖", "燕南歸"];
-  const NAMES_F = ["林清秋", "蘇晚晴", "柳如煙", "沐雲舒", "秦若雪", "白芷汀", "溫疏影", "凌霜華"];
-  const SHICHEN = ["子時", "丑時", "寅時", "卯時", "辰時", "巳時", "午時", "未時", "申時", "酉時", "戌時", "亥時"];
-
-  const LOCS = {
-    mist_forest: { id: "mist_forest", name: "濃霧山林", neighbors: ["tea_house", "black_ridge"], desc: "林深霧重，松風如潮，常有亡命之徒與採藥客穿行其間。" },
-    tea_house: { id: "tea_house", name: "官道茶寮", neighbors: ["mist_forest", "qingshi_town", "old_temple"], desc: "官道旁的草棚茶寮，南北腳夫與江湖客在此歇腳換消息。" },
-    qingshi_town: { id: "qingshi_town", name: "青石鎮", neighbors: ["tea_house", "yaowang_valley"], desc: "青石鋪街的邊陲市鎮，悅來客棧與回春堂藥鋪終日燈火不熄。" },
-    old_temple: { id: "old_temple", name: "破敗古廟", neighbors: ["tea_house", "black_ridge"], desc: "荒草齊腰的山神古廟，斷垣後頭不知藏著多少江湖秘密。" },
-    black_ridge: { id: "black_ridge", name: "黑風嶺", neighbors: ["mist_forest", "old_temple"], desc: "亂石險峰，黑風寨山賊在此設卡攔路，亦傳聞深處有異鐵礦脈。" },
-    yaowang_valley: { id: "yaowang_valley", name: "藥王谷外", neighbors: ["qingshi_town"], desc: "山澗清冽、靈草暗香，卻也毒蟲潛伏，非熟手不敢深入。" }
-  };
-
-  let state = null;
-  let introGender = "俠士";
-  let activeTab = "me";
-  let toastTimer = null;
-
-  const $ = (id) => document.getElementById(id);
-  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
-  const randInt = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
-
-  function toast(msg) {
-    const old = document.querySelector(".toast");
-    if (old) old.remove();
-    const el = document.createElement("div");
-    el.className = "toast";
-    el.textContent = msg;
-    document.body.appendChild(el);
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.remove(), 2200);
-  }
-
-  function save() {
-    if (!state) return;
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {}
-  }
-
-  function load() {
-    try {
-      const raw = localStorage.getItem(SAVE_KEY);
-      if (raw) {
-        const d = JSON.parse(raw);
-        if (d && d.log && d.log.length > 0) return d;
-      }
-    } catch (e) {}
-    return null;
-  }
-
-  function isNight() {
-    return state.shichenIdx <= 2 || state.shichenIdx >= 10;
-  }
-
-  function addItem(name, qty = 1) {
-    const it = state.items.find(x => x.name === name);
-    if (it) it.qty += qty;
-    else state.items.push({ name, qty });
-  }
-
-  function hasItem(name) {
-    return state.items.some(x => x.name === name && x.qty > 0);
-  }
-
-  function removeItem(name, qty = 1) {
-    const i = state.items.findIndex(x => x.name === name);
-    if (i === -1) return false;
-    state.items[i].qty -= qty;
-    if (state.items[i].qty <= 0) state.items.splice(i, 1);
-    return true;
-  }
-
-  function setNpc(name, role, delta, relationText) {
-    if (!state.npcs[name]) {
-      state.npcs[name] = { name, role, score: 0, attitude: "初識", note: "" };
-    }
-    const n = state.npcs[name];
-    n.score += delta;
-    if (n.score >= 20) n.attitude = "信賴";
-    else if (n.score >= 8) n.attitude = "友善";
-    else if (n.score >= -5) n.attitude = "中立";
-    else if (n.score >= -18) n.attitude = "戒備";
-    else n.attitude = "恐懼與厭惡";
-    if (relationText) n.note = relationText;
-  }
-
-  // Randomized Opening Scenarios (All faithful to "濃霧山林，篝火旁的三個陌生人")
-  function createNewGame(gender, name) {
-    const openings = [
-      {
-        id: "op_medic_box",
-        p1: { name: pick(["沈萬三", "錢四海"]), role: "行商", desc: "懷裡死死抱著一只上了銅鎖的紫檀藥匣，指節發白" },
-        p2: { name: pick(["老周", "跛腳張"]), role: "老乞丐", desc: "披著破蓑衣烤火，枯瘦手指上卻隱約有層厚繭" },
-        p3: { name: pick(["刀疤漢子", "獨眼刀客"]), role: "佩刀浪人", desc: "靠在濕冷的松樹幹上擦拭刀鋒，靴底沾著黑風嶺的赤紅泥土" },
-        atmosphere: "山霧濃得化不開，濕柴在火堆裡發出噼啪輕響",
-        secret: "medic_theft"
-      },
-      {
-        id: "op_blood_letter",
-        p1: { name: pick(["周公子", "蘇姑娘"]), role: "錦衣旅人", desc: "衣擺沾滿泥濘卻料子極佳，袖口隱隱滲出一絲暗紅血跡" },
-        p2: { name: pick(["趙老頭", "孫捕快"]), role: "醉酒老漢", desc: "抱著酒葫蘆打盹，腰間卻露出一截官府鐵尺的輪廓" },
-        p3: { name: pick(["斗笠劍客", "黑衣客"]), role: "沉默劍客", desc: "壓低斗笠坐在火光邊緣，右手始終沒離開劍柄" },
-        atmosphere: "夜風捲著細雨吹過林梢，篝火被壓得忽明忽暗",
-        secret: "fugitive_scroll"
-      },
-      {
-        id: "op_jade_map",
-        p1: { name: pick(["胡老三", "馬五"]), role: "貨郎", desc: "腳邊放著一只沉甸甸的麻布袋，裡頭不時傳出金屬輕碰的聲響" },
-        p2: { name: pick(["瞎眼婆", "陳半仙"]), role: "遊方術士", desc: "閉目掐指念念有詞，鼻尖卻抽動著嗅出了空氣裡的藥味" },
-        p3: { name: pick(["趙鐵山", "韓鏢頭"]), role: "負傷鏢師", desc: "左肩用布條草草紮著，眼神如鷹隼般掃視著林外黑暗" },
-        atmosphere: "濃霧裡飄來遠處不知是狼嚎還是夜梟的聲響",
-        secret: "lost_escort"
-      }
-    ];
-
-    const op = pick(openings);
-    const s = {
-      gender,
-      name: name || (gender === "俠士" ? "沈孤鴻" : "林清秋"),
-      turn: 1,
-      qi: 40,
-      isInfiniteQi: false,
-      meditateCd: 0,
-      giftClaimed: false,
-      hp: 100,
-      injury: null,
-      silver: randInt(18, 35),
-      reputation: 0,
-      location: "mist_forest",
-      shichenIdx: pick([10, 11, 0]),
-      weather: pick(["濃霧", "細雨", "寒風"]),
-      items: [{ name: "粗製乾糧", qty: 2 }, { name: "金創藥", qty: 1 }],
-      skills: [],
-      npcs: {},
-      quests: [],
-      completedQuests: [],
-      flags: { extorted: false, helpedBeggars: false, secret: op.secret },
-      arc: {
-        type: "campfire",
-        stage: 1,
-        cast: [op.p1, op.p2, op.p3]
-      },
-      log: [],
-      choices: []
-    };
-
-    s.npcs[op.p1.name] = { name: op.p1.name, role: op.p1.role, score: 0, attitude: "戒備", note: "篝火旁遇見的第一人" };
-    s.npcs[op.p2.name] = { name: op.p2.name, role: op.p2.role, score: 0, attitude: "觀望", note: "深藏不露的火旁客" };
-    s.npcs[op.p3.name] = { name: op.p3.name, role: op.p3.role, score: 0, attitude: "冷漠", note: "眼神帶著殺氣的陌生人" };
-
-    const introProse =
-      `你醒在一片濃霧瀰漫的山林裡，${op.atmosphere}。\n` +
-      `不遠處燃著一堆篝火，火旁坐著三個陌生人——${op.p1.role}${op.p1.name}，${op.p1.desc}；` +
-      `${op.p2.role}${op.p2.name}，${op.p2.desc}；` +
-      `還有一名${op.p3.role}${op.p3.name}，${op.p3.desc}。\n\n` +
-      `你剛撐起身子，枯枝在腳下發出一聲輕響。火光搖曳間，三道目光同時朝你望了過來。`;
-
-    const choices = [
-      { tag: "試探", text: `走近火堆烤火，裝作隨口問起${op.p1.name}剛從哪個鎮子過來`, act: "cf_probe_p1" },
-      { tag: "示好", text: `解下乾糧遞給${op.p2.name}，順勢打探這夜裡山林的規矩`, act: "cf_help_p2" },
-      { tag: "逼視", text: `手按兵刃盯住${op.p3.name}，冷聲問他為何半夜在此磨刀`, act: "cf_confront_p3" },
-      { tag: "靜觀", text: "不急著搭話，退到火光照不到的樹影處先看清這三人底細", act: "cf_observe" }
-    ];
-
-    s.choices = choices;
-    s.log.push({
-      turn: 1,
-      loc: LOCS.mist_forest.name,
-      time: SHICHEN[s.shichenIdx],
-      chosen: null,
-      prose: introProse,
-      notes: []
-    });
-
-    return s;
-  }
-
-  function advanceTurn(notes) {
-    state.turn += 1;
-    state.shichenIdx = (state.shichenIdx + 1) % SHICHEN.length;
-    if (state.meditateCd > 0) state.meditateCd -= 1;
-
-    if (state.injury === "外傷流血") {
-      state.hp = Math.max(1, state.hp - 4);
-      notes.push({ text: "*傷口未妥善包紮，氣血暗耗 4 點*", type: "loss" });
-    } else if (state.injury === "中毒") {
-      state.hp = Math.max(1, state.hp - 6);
-      notes.push({ text: "*餘毒攻心，氣血暗耗 6 點*", type: "loss" });
-    }
-
-    // Check quest completion or expiry logically
-    const done = [];
-    state.quests.forEach(q => {
-      if (q.type === "deliver" && state.location === q.targetLoc && hasItem(q.item)) {
-        removeItem(q.item, 1);
-        state.silver += q.reward;
-        state.reputation += 15;
-        done.push(q.id);
-        notes.push({ text: `*委託完成【${q.title}】，獲得銀兩 ${q.reward} 文*`, type: "gain" });
-      } else if (q.type === "escort_arrive" && state.location === q.targetLoc) {
-        state.silver += q.reward;
-        state.reputation += 15;
-        done.push(q.id);
-        notes.push({ text: `*護送抵達【${q.title}】，對方依約付給你 ${q.reward} 文酬金*`, type: "gain" });
-      }
-    });
-    if (done.length) {
-      state.quests = state.quests.filter(q => {
-        if (done.includes(q.id)) {
-          state.completedQuests.push(q.title);
-          return false;
-        }
-        return true;
-      });
-    }
-    state.quests = state.quests.filter(q => {
-      if (state.turn > q.deadline) {
-        state.reputation -= 6;
-        notes.push({ text: `*委託【${q.title}】已過約定時限，名聲受損*`, type: "loss" });
-        return false;
-      }
-      return true;
-    });
-  }
-
-  // Generate logical, novel-like continuation scenes based on current location, NPCs, quests & state
-  function buildNextScene(notes) {
-    const loc = state.location;
-    const night = isNight();
-    const candidates = [];
-
-    // 1. Consequence if player extorted someone earlier
-    if (state.flags.extorted && loc === "qingshi_town" && Math.random() < 0.5) {
-      candidates.push({
-        w: 5,
-        gen() {
-          return {
-            prose:
-              `你剛踏進青石鎮長街，街角藥鋪的學徒便認出了你，低聲對掌櫃耳語了幾句。孫郎中抬眼望來，臉色頓時沉了下來。\n` +
-              `「這位客官，小店規矩，欺壓商旅之人概不賒賬，診金藥錢也得按雙倍算。」江湖上沒有不透風的牆，你先前在山林裡動粗勒索的事，顯然已經傳進鎮裡了。`,
-            choices: [
-              { tag: "隱忍", text: "不與郎中爭辯，轉身先去悅來客棧聽聽近期風聲", act: "sc_inn_rumors" },
-              { tag: "賠禮", text: "從懷裡數出 20 文銀錢放在櫃上，請人代為轉交先前苦主賠罪", act: "sc_apologize" },
-              { tag: "冷笑", text: "拂袖離去，直接出鎮往藥王谷外自己採藥", act: "go_yaowang_valley" }
-            ]
-          };
-        }
-      });
-    }
-
-    // 2. Mist forest logical events
-    if (loc === "mist_forest") {
-      candidates.push({
-        w: 4,
-        gen() {
-          const isBanditScout = night && Math.random() < 0.55;
-          state.arc = { type: isBanditScout ? "forest_scout" : "forest_herbalist", stage: 1 };
-          if (isBanditScout) {
-            return {
-              prose:
-                `濃霧深處忽然傳來枯枝斷裂的脆響。兩道黑影提著熄了火的燈籠從坡上摸下來，其中一人壓低嗓子咒罵：「媽的，剛才那筆貨明明該從這條路過，怎麼連鬼影都沒見著？」\n` +
-                `看這兩人的裝束與口音，多半是黑風嶺派出來放哨的探子。`,
-              choices: [
-                { tag: "埋伏", text: "借著樹影掩護欺近身後，趁其不備先放倒一人", act: "sc_ambush_scout" },
-                { tag: "詐語", text: "故意踩響樹葉現身，報出假名號探聽他們在截什麼貨", act: "sc_bluff_scout" },
-                { tag: "避開", text: "屏住呼吸伏在草叢裡，等他們走遠再下山去官道茶寮", act: "go_tea_house" }
-              ]
-            };
-          } else {
-            return {
-              prose:
-                `山嵐漸散時，你在林間石階旁遇見一名背著竹簍的老採藥人。他正對著一株葉片泛紅的草藥發愁，見你走近，忙拱手道：「小友留步，老朽腳踝方才崴了，這山林裡蛇蟲又多，能否搭把手送我一程到官道茶寮？」`,
-              choices: [
-                { tag: "義助", text: "二話不說扶起老漢，順路護送他前往官道茶寮", act: "sc_escort_herbalist" },
-                { tag: "索酬", text: "點頭應下，但先問清楚到了茶寮能給多少辛苦費", act: "sc_bargain_herbalist" },
-                { tag: "婉拒", text: "拱手推辭自己另有急事，獨自往黑風嶺方向探去", act: "go_black_ridge" }
-              ]
-            };
-          }
-        }
-      });
-    }
-
-    // 3. Tea house logical events (rumors & dynamic quests)
-    if (loc === "tea_house") {
-      candidates.push({
-        w: 5,
-        gen() {
-          const questPool = [
-            {
-              id: "q_herb_" + state.turn,
-              title: "尋採紫背天葵",
-              item: "紫背天葵",
-              targetLoc: "qingshi_town",
-              type: "deliver",
-              reward: randInt(55, 75),
-              deadline: state.turn + 14,
-              hook: "隔壁桌兩名藥農正嘆氣，說青石鎮回春堂急收【紫背天葵】救治中毒的鎮民，偏偏藥王谷外毒蛇橫行，沒人敢去採。"
-            },
-            {
-              id: "q_box_" + state.turn,
-              title: "奪回被劫藥箱",
-              item: "被劫藥箱",
-              targetLoc: "qingshi_town",
-              type: "deliver",
-              reward: randInt(70, 95),
-              deadline: state.turn + 16,
-              hook: "茶博士一邊擦桌一邊壓低聲音說，黑風嶺賊人昨夜劫了一口【被劫藥箱】，青石鎮正貼著重金懸賞。"
-            }
-          ];
-          const q = pick(questPool);
-          state.arc = { type: "tea_rumor", pendingQuest: q };
-          return {
-            prose:
-              `官道茶寮裡人聲雜沓，大銅壺煮著滾水，白氣混著粗茶香撲面而來。你挑了張靠柱的長凳坐下，${q.hook}\n` +
-              `斜對角一名獨飲的灰衣漢子似乎留意到你在聽，端起粗瓷碗朝你微微點了點頭。`,
-            choices: [
-              { tag: "打聽", text: `花 3 文錢叫一碗茶，順勢接下「${q.title}」的線索並記在心頭`, act: "sc_take_tea_quest" },
-              { tag: "攀談", text: "端著茶碗坐過去，試探那灰衣漢子的來歷", act: "sc_talk_stranger" },
-              { tag: "進鎮", text: "不作久留，沿著官道往青石鎮方向行去", act: "go_qingshi_town" },
-              { tag: "探廟", text: "聽說附近破敗古廟夜裡有異響，趁現在過去瞧瞧", act: "go_old_temple" }
-            ]
-          };
-        }
-      });
-    }
-
-    // 4. Qingshi town logical events
-    if (loc === "qingshi_town") {
-      candidates.push({
-        w: 5,
-        gen() {
-          return {
-            prose:
-              `青石鎮的長街上人來人往，悅來客棧門前挑著一盞寫有「悅來」二字的布幡，裡面猜拳與談笑聲不斷；街對面回春堂藥鋪則飄出濃郁的當歸與艾草味，孫郎中正低頭替人抓藥。` +
-              (state.injury ? `\n你肩頭的「${state.injury}」隱隱作痛，再拖下去只怕影響身手。` : ""),
-            choices: [
-              { tag: "客棧", text: "走進悅來客棧喝杯水酒，看看懸賞榜上有什麼新鮮差事", act: "sc_inn_rumors" },
-              { tag: "求醫", text: "進回春堂請孫郎中把脈看傷，或順便買些傷藥備著", act: "sc_clinic" },
-              { tag: "市集", text: "在長街鐵匠鋪與雜貨攤轉轉，看看手頭物件能不能換些銀兩", act: "sc_market" },
-              { tag: "出鎮", text: "走出鎮門，前往藥王谷外或返回官道茶寮", act: "sc_town_exit" }
-            ]
-          };
-        }
-      });
-    }
-
-    // 5. Old temple logical events
-    if (loc === "old_temple") {
-      candidates.push({
-        w: 4,
-        gen() {
-          return {
-            prose:
-              (night
-                ? `子夜前後的破敗古廟陰風穿堂，泥塑山神像後的供桌底下，竟隱約傳來紙張翻動與壓抑的咳嗽聲。`
-                : `白日的破敗古廟蛛網密布，供桌前的青磚卻有幾塊顯得格外乾淨，邊緣還留著新近撬動過的痕跡。`),
-            choices: [
-              { tag: "查探", text: "躡手躡腳摸近供桌後方，看清裡頭究竟藏著什麼人或物件", act: "sc_temple_search" },
-              { tag: "歇息", text: "在避風的牆角靠坐調息一會兒，暫緩趕路之勞", act: "sc_brief_rest" },
-              { tag: "離廟", text: "轉身離開古廟，決定下一步去向", act: "sc_temple_exit" }
-            ]
-          };
-        }
-      });
-    }
-
-    // 6. Black ridge logical events
-    if (loc === "black_ridge") {
-      candidates.push({
-        w: 4,
-        gen() {
-          return {
-            prose:
-              `黑風嶺山風如刀，亂石坡後頭傳來陣陣粗野笑聲。兩名腰佩鬼頭刀的山賊正守著一只貼了醫館封條的木箱擲骰子，旁邊的黑色岩壁縫裡還露出一絲泛著銀灰光澤的奇異礦石。`,
-            choices: [
-              { tag: "奪箱", text: "趁兩人盯著骰碗分神，暴起發難奪回那只木箱", act: "sc_ridge_fight" },
-              { tag: "調虎", text: "拾起石塊擲向遠處山坡引開賊人，趁隙摸走木箱", act: "sc_ridge_sneak" },
-              { tag: "採礦", text: "不惹山賊，悄悄繞到岩壁後方撬下那塊奇異礦石", act: "sc_ridge_mine" },
-              { tag: "撤退", text: "山勢險惡敵情不明，沿山道退往濃霧山林", act: "go_mist_forest" }
-            ]
-          };
-        }
-      });
-    }
-
-    // 7. Yaowang valley logical events
-    if (loc === "yaowang_valley") {
-      candidates.push({
-        w: 5,
-        gen() {
-          return {
-            prose:
-              `藥王谷外水氣清涼，溪畔苔石間長著幾株葉背泛紫的【紫背天葵】，在陽光／微光下透著淡淡藥香。只是草叢裡不時響起細碎的沙沙聲，顯然有毒蛇盤踞守護。`,
-            choices: [
-              { tag: "採藥", text: "算準蛇影游動的間隙，出手採摘紫背天葵", act: "sc_pick_herb" },
-              { tag: "尋溪", text: "沿著溪流上游石縫搜尋，看看有無前人遺落的藥囊", act: "sc_stream_search" },
-              { tag: "返鎮", text: "收斂手腳，循原路返回青石鎮", act: "go_qingshi_town" }
-            ]
-          };
-        }
-      });
-    }
-
-    const totalW = candidates.reduce((s, c) => s + c.w, 0);
-    let r = Math.random() * totalW;
-    for (const c of candidates) {
-      r -= c.w;
-      if (r <= 0) return c.gen();
-    }
-    return candidates[0].gen();
-  }
-
-  function handleChoice(act, labelText) {
-    const cost = act === "__free__" ? 2 : 1;
-    if (!state.isInfiniteQi) {
-      if (state.qi < cost) {
-        render();
-        openModal("qi-modal");
-        return;
-      }
-      state.qi -= cost;
-    }
-
-    const notes = [];
-    let prose = "";
-    let customChoices = null;
-
-    // Direct location jumps
-    if (act.startsWith("go_")) {
-      const target = act.slice(3);
-      if (LOCS[target]) {
-        state.location = target;
-        advanceTurn(notes);
-        notes.unshift({ text: `*你一路趕往了「${LOCS[target].name}」*`, type: "info" });
-        const next = buildNextScene(notes);
-        commitTurn(labelText, `${LOCS[target].desc}\n\n${next.prose}`, next.choices, notes);
-        return;
-      }
-    }
-
-    advanceTurn(notes);
-
-    const cast = state.arc && state.arc.cast ? state.arc.cast : [];
-    const p1 = cast[0] || { name: "行商", role: "行商" };
-    const p2 = cast[1] || { name: "老乞丐", role: "老乞丐" };
-    const p3 = cast[2] || { name: "佩刀浪人", role: "佩刀浪人" };
-
-    switch (act) {
-      case "cf_probe_p1": {
-        setNpc(p1.name, p1.role, 6, "對你的禮貌試探略微放鬆");
-        prose =
-          `你走到火堆旁搓了搓手，笑道：「這夜霧大得邪門，不知兄台是從青石鎮過來，還是要趕去那邊？」\n` +
-          `${p1.name}聞言把懷裡的物件抱得更緊了些，卻還是乾笑兩聲回道：「剛……剛從鎮外繞道過來。不瞞小友，最近黑風嶺不太平，夜裡最好別一個人亂晃。」\n` +
-          `話還沒說完，旁邊的${p3.name}忽然嗤笑一聲：「既然知道不太平，還敢帶著那種東西走夜路，膽子倒不小。」火堆旁的氣氛頓時僵了下來。`;
-        customChoices = [
-          { tag: "解圍", text: `笑著打圓場，問${p3.name}可是對這批貨有什麼誤會`, act: "cf_mediate" },
-          { tag: "勒索", text: `看出${p1.name}心虛，壓低聲音讓他交點「壓驚費」才替他擋災`, act: "cf_extort_p1" },
-          { tag: "離去", text: "不願捲入他們的恩怨，趁夜起身往官道茶寮趕路", act: "go_tea_house" }
-        ];
-        break;
-      }
-      case "cf_help_p2": {
-        const usedRation = removeItem("粗製乾糧", 1);
-        state.flags.helpedBeggars = true;
-        state.reputation += 8;
-        setNpc(p2.name, p2.role, 18, "感念你贈食的情誼");
-        if (!state.skills.includes("龜息吐納")) state.skills.push("龜息吐納");
-        prose =
-          `你從行囊摸出${usedRation ? "一塊粗製乾糧" : "幾文碎錢"}遞到${p2.name}面前。${p2.name}抬起渾濁的雙眼看了你半晌，這才伸出枯瘦的手接過。\n` +
-          `「這年頭肯分一口吃的給老傢伙的人不多了。」他壓低聲音，只讓你一個人聽見：「待會兒那${p3.name}多半要動手搶${p1.name}的東西，你別傻傻站在火邊。另外，這套『龜息吐納』的調息法門你記好了，日後打坐能多聚幾分真氣。」`;
-        notes.push({ text: `*${p2.name}對你的態度轉為「友善」*`, type: "gain" });
-        notes.push({ text: "*習得技藝：龜息吐納*", type: "gain" });
-        customChoices = [
-          { tag: "護人", text: `聽從提醒暗中戒備，準備在${p3.name}發難時出手相助`, act: "cf_protect_p1" },
-          { tag: "抽身", text: "道謝記下心法後，趁亂還沒開始先一步下山往官道茶寮", act: "go_tea_house" }
-        ];
-        break;
-      }
-      case "cf_confront_p3": {
-        prose =
-          `你手按兵刃踏前一步，目光直視${p3.name}：「深更半夜在這兒磨刀，閣下等的是山裡的野獸，還是火邊的活人？」\n` +
-          `${p3.name}手腕一翻，長刀入鞘發出清脆一響，冷冷道：「少管閒事能活得久一點。不過既然你想出頭，那就先接我一招試試！」`;
-        customChoices = [
-          { tag: "接招", text: "不退反進，搶先一腳踢飛火堆旁的炭柴迎擊", act: "cf_fight_p3" },
-          { tag: "退讓", text: "見對方氣勢沉穩，拱手退半步表示自己只是路過", act: "go_tea_house" }
-        ];
-        break;
-      }
-      case "cf_observe": {
-        prose =
-          `你退入樹影之中靜靜觀察了半柱香，果然看出端倪：${p1.name}每隔幾息便偷瞄一眼${p3.name}的刀，顯然兩人早有過節；而那${p2.name}看似打盹，呼吸卻綿長均勻，顯然是個練家子。\n` +
-          `就在火苗漸弱之際，${p1.name}突然起身想趁夜色溜走，${p3.name}眼神一冷，隨即按刀跟了上去！`;
-        customChoices = [
-          { tag: "尾隨", text: "不遠不近地跟在後面，看看這場夜戰誰能笑到最後", act: "cf_protect_p1" },
-          { tag: "下山", text: "趁火堆無人看管，直接沿山徑前往官道茶寮", act: "go_tea_house" }
-        ];
-        break;
-      }
-      case "cf_mediate": {
-        state.reputation += 5;
-        prose = `你笑著說了幾句江湖場面話，${p3.name}冷哼一聲雖未收刀，卻也暫時沒再逼近。${p1.name}趁機塞給你 10 文謝禮，連忙收拾包袱往山下逃去。`;
-        state.silver += 10;
-        notes.push({ text: "*獲得：銀兩 10 文*", type: "gain" });
-        break;
-      }
-      case "cf_extort_p1": {
-        state.flags.extorted = true;
-        state.silver += 30;
-        state.reputation -= 15;
-        setNpc(p1.name, p1.role, -25, "對你恐懼與厭惡，決意避開你");
-        prose =
-          `${p1.name}臉色慘白，顫抖著從懷裡摸出一個小錢袋：「壯士……一點心意，請笑納。」\n` +
-          `旁邊的${p3.name}見你行事如此狠辣，竟也挑了挑眉，沒再多說什麼。`;
-        notes.push({ text: "*獲得：銀兩 30 文*", type: "gain" });
-        notes.push({ text: `*${p1.name}對你的態度轉為「恐懼與厭惡」*`, type: "loss" });
-        break;
-      }
-      case "cf_protect_p1": {
-        if (Math.random() < 0.7) {
-          state.silver += 25;
-          state.reputation += 12;
-          setNpc(p1.name, p1.role, 20, "感激你的救命之恩");
-          prose =
-            `果然不出所料，${p3.name}剛拔刀攔住去路，你便從側翼搶出架住刀勢！幾招交錯後，${p3.name}見討不到便宜，冷哼一聲隱入濃霧。\n` +
-            `${p1.name}驚魂未定，連忙從荷包裡數出 25 文銀錢雙手奉上：「多謝少俠救命之恩！」`;
-          notes.push({ text: "*獲得：銀兩 25 文*", type: "gain" });
-          notes.push({ text: "*名聲 +12*", type: "gain" });
-        } else {
-          state.hp = Math.max(1, state.hp - 18);
-          state.injury = "外傷流血";
-          prose =
-            `${p3.name}的刀法比你預想的還要狠辣！你雖逼退了對方護住${p1.name}，左臂卻被刀氣劃開一道口子，鮮血頓時染紅衣袖。`;
-          notes.push({ text: "*氣血 -18，陷入「外傷流血」*", type: "loss" });
-        }
-        break;
-      }
-      case "cf_fight_p3": {
-        if (Math.random() < 0.65) {
-          const loot = randInt(15, 28);
-          state.silver += loot;
-          prose = `你借著漫天飛舞的火星搶佔先機，一記重擊震得${p3.name}虎口發麻，對方見勢不妙轉身遁入山林，地上遺落了一個 ${loot} 文的小錢袋。`;
-          notes.push({ text: `*獲得：銀兩 ${loot} 文*`, type: "gain" });
-        } else {
-          state.hp = Math.max(1, state.hp - 20);
-          state.injury = "外傷流血";
-          prose = `火光刺眼之下你慢了半拍，被${p3.name}一記刀背掃中肩頭，只能借著霧色急退脫身。`;
-          notes.push({ text: "*氣血 -20，陷入「外傷流血」*", type: "loss" });
-        }
-        break;
-      }
-
-      case "sc_ambush_scout": {
-        const coin = randInt(12, 24);
-        state.silver += coin;
-        addItem("黑風寨密信", 1);
-        prose = `你借著霧氣掩護摸到兩人身後，出手如電擊暈一人、喝退另一人，從昏迷探子身上搜出 ${coin} 文碎銀與一封【黑風寨密信】。`;
-        notes.push({ text: `*獲得：銀兩 ${coin} 文、黑風寨密信*`, type: "gain" });
-        break;
-      }
-      case "sc_bluff_scout": {
-        prose = `你故意踩斷樹枝，冷笑著報出一個江湖響亮名號。那兩名探子心虛之下竟被你唬住，丟下一句「咱們走著瞧」便匆匆撤回黑風嶺。`;
-        state.reputation += 5;
-        notes.push({ text: "*不戰而屈人之兵，名聲 +5*", type: "gain" });
-        break;
-      }
-      case "sc_escort_herbalist": {
-        state.location = "tea_house";
-        state.reputation += 10;
-        addItem("解毒散", 1);
-        prose = `你扶著老採藥人一步步走出濃霧，安穩抵達官道茶寮。老漢感激不盡，從竹簍裡取出自家配製的【解毒散】相贈：「這藥能解山裡毒蛇之毒，少俠收著吧。」`;
-        notes.push({ text: "*抵達「官道茶寮」，獲得「解毒散」*", type: "gain" });
-        break;
-      }
-      case "sc_bargain_herbalist": {
-        state.location = "tea_house";
-        state.silver += 12;
-        prose = `老漢苦笑著摸出 12 文銅錢塞給你，你這才扶著他下山來到官道茶寮。茶客們見你這般斤斤計較，不由多看了兩眼。`;
-        notes.push({ text: "*抵達「官道茶寮」，獲得銀兩 12 文*", type: "gain" });
-        break;
-      }
-      case "sc_take_tea_quest": {
-        if (state.silver >= 3) {
-          state.silver -= 3;
-          const q = state.arc && state.arc.pendingQuest;
-          if (q && !state.quests.some(x => x.title === q.title)) {
-            state.quests.push(q);
-            notes.push({ text: `*銀兩 -3 文，接取委託【${q.title}】*`, type: "gain" });
-            prose = `你付了茶錢，將這條【${q.title}】的來龍去脈問得清清楚楚，暗自盤算著何時動身去辦妥這樁差事。`;
-          } else {
-            prose = `你喝了口熱茶，將周邊幾條山道的近況記在心裡。`;
-          }
-        } else {
-          prose = `你摸遍全身連 3 文茶錢都湊不出來，茶博士臉色一沉，你只能尷尬起身離開。`;
-        }
-        break;
-      }
-      case "sc_talk_stranger": {
-        prose = `那灰衣漢子見你端碗過來，壓低聲音笑道：「我看閣下步履沉穩，若想去黑風嶺或藥王谷外碰運氣，切記天黑後少走僻靜小徑，身上備好金創藥總沒錯。」`;
-        break;
-      }
-      case "sc_inn_rumors": {
-        const qList = [
-          { id: "qi_1_" + state.turn, title: "奪回被劫藥箱", item: "被劫藥箱", targetLoc: "qingshi_town", type: "deliver", reward: 85, deadline: state.turn + 18 },
-          { id: "qi_2_" + state.turn, title: "尋採紫背天葵", item: "紫背天葵", targetLoc: "qingshi_town", type: "deliver", reward: 65, deadline: state.turn + 15 }
-        ].filter(q => !state.quests.some(x => x.title === q.title));
-        if (qList.length > 0) {
-          const picked = pick(qList);
-          state.quests.push(picked);
-          prose = `悅來客棧趙掌櫃迎上來壓低聲音道：「少俠來得正好，榜上正掛著【${picked.title}】的急件，辦妥回鎮可得 ${picked.reward} 文賞銀！」你點頭接下了這份委託。`;
-          notes.push({ text: `*接取委託【${picked.title}】*`, type: "gain" });
-        } else {
-          prose = `趙掌櫃笑道：「眼下鎮上幾樁大委託都在你手裡了，早去早回，酒菜我替你溫著！」`;
-        }
-        break;
-      }
-      case "sc_clinic": {
-        const mult = state.flags.extorted ? 2 : 1;
-        const fee = 15 * mult;
-        if (state.injury || state.hp < 100) {
-          if (state.silver >= fee) {
-            state.silver -= fee;
-            state.hp = 100;
-            state.injury = null;
-            prose = `孫郎中替你把脈施針、換上新藥，付了 ${fee} 文診金後，你只覺渾身氣血通暢，傷勢已然痊癒。`;
-            notes.push({ text: `*銀兩 -${fee} 文，傷勢痊癒、氣血全滿*`, type: "gain" });
-          } else {
-            prose = `診金需 ${fee} 文，你手頭銀兩不足，只能先另想辦法籌錢。`;
-          }
-        } else {
-          prose = `孫郎中搭脈後點頭道：「你身子硬朗得很，沒什麼暗傷。」`;
-        }
-        break;
-      }
-      case "sc_market": {
-        let sold = false;
-        let msg = "你在青石鎮長街市集走了一遭：";
-        if (hasItem("雲紋鐵礦")) {
-          removeItem("雲紋鐵礦", 1);
-          state.silver += 95;
-          sold = true;
-          msg += "\n鐵匠鋪老師傅見到你手裡的【雲紋鐵礦】，當場雙眼放光，出價 95 文買下！";
-          notes.push({ text: "*售出雲紋鐵礦 +95 文*", type: "gain" });
-        }
-        if (hasItem("黑風寨密信")) {
-          removeItem("黑風寨密信", 1);
-          state.silver += 45;
-          state.reputation += 12;
-          sold = true;
-          msg += "\n捕頭收下【黑風寨密信】，拍著你的肩膀賞了 45 文公銀！";
-          notes.push({ text: "*上繳密信 +45 文*", type: "gain" });
-        }
-        if (!sold) {
-          msg += "街上叫賣聲不絕，可惜你行囊裡暫無稀罕物件可換銀兩。";
-        }
-        prose = msg;
-        break;
-      }
-      case "sc_apologize": {
-        if (state.silver >= 20) {
-          state.silver -= 20;
-          state.flags.extorted = false;
-          state.reputation += 10;
-          prose = `你託人將 20 文賠禮銀送去商會，這才算把先前勒索行商的風波平息下來。`;
-          notes.push({ text: "*銀兩 -20 文，商譽恢復*", type: "gain" });
-        } else {
-          prose = `你翻遍錢袋卻湊不出 20 文，只能作罷。`;
-        }
-        break;
-      }
-      case "sc_town_exit": {
-        prose = `你來到青石鎮城門外，望著面前兩條分岔官道。`;
-        customChoices = [
-          { tag: "南下", text: "前往靈草叢生的藥王谷外", act: "go_yaowang_valley" },
-          { tag: "西行", text: "沿官道返回官道茶寮", act: "go_tea_house" }
-        ];
-        break;
-      }
-      case "sc_temple_search": {
-        const coin = randInt(16, 32);
-        state.silver += coin;
-        addItem("黑風寨密信", 1);
-        prose = `你掀開供桌後的破布，一名黑衣探子受驚翻窗逃走，慌亂間丟下一個包袱。你在裡頭翻出 ${coin} 文碎銀與一封【黑風寨密信】。`;
-        notes.push({ text: `*獲得：銀兩 ${coin} 文、黑風寨密信*`, type: "gain" });
-        break;
-      }
-      case "sc_brief_rest": {
-        state.hp = Math.min(100, state.hp + 12);
-        prose = `你在避風處靠坐調息了一陣，精神與氣血皆恢復了些許。`;
-        notes.push({ text: "*氣血 +12*", type: "gain" });
-        break;
-      }
-      case "sc_temple_exit": {
-        prose = `你步出破敗古廟，眼前兩條山路分別通往不同方向。`;
-        customChoices = [
-          { tag: "下山", text: "返回官道茶寮", act: "go_tea_house" },
-          { tag: "攀嶺", text: "直上險峻的黑風嶺", act: "go_black_ridge" }
-        ];
-        break;
-      }
-      case "sc_ridge_fight": {
-        if (Math.random() < 0.68) {
-          addItem("被劫藥箱", 1);
-          const coin = randInt(20, 38);
-          state.silver += coin;
-          prose = `你搶佔先機一腳踹翻骰碗，兩名賊匪措手不及被你擊退！你順利奪回【被劫藥箱】，還順手摸了 ${coin} 文碎銀。`;
-          notes.push({ text: `*獲得：被劫藥箱、銀兩 ${coin} 文*`, type: "gain" });
-        } else {
-          state.hp = Math.max(1, state.hp - 22);
-          state.injury = "外傷流血";
-          prose = `山賊人數佔優且刀法凶狠，你雖逼退一人卻被另一人劃傷肩頭，只能暫且退入亂石堆中。`;
-          notes.push({ text: "*氣血 -22，陷入「外傷流血」*", type: "loss" });
-        }
-        break;
-      }
-      case "sc_ridge_sneak": {
-        addItem("被劫藥箱", 1);
-        prose = `一塊碎石精準砸向遠處草叢，兩名賊匪罵罵咧咧地持刀去查看，你趁機貓腰上前將【被劫藥箱】飛快扛走。`;
-        notes.push({ text: "*獲得：被劫藥箱*", type: "gain" });
-        break;
-      }
-      case "sc_ridge_mine": {
-        addItem("雲紋鐵礦", 1);
-        prose = `你繞到岩壁背風處，費了些氣力撬下一塊紋理奇特的【雲紋鐵礦】，青石鎮的鐵匠定會識貨。`;
-        notes.push({ text: "*獲得：雲紋鐵礦*", type: "gain" });
-        break;
-      }
-      case "sc_pick_herb": {
-        if (Math.random() < 0.65) {
-          addItem("紫背天葵", 1);
-          prose = `你算準毒蛇遊走的間隙，指尖一探一扯，穩穩將整株【紫背天葵】收入行囊。`;
-          notes.push({ text: "*獲得：紫背天葵*", type: "gain" });
-        } else {
-          state.hp = Math.max(1, state.hp - 15);
-          state.injury = "中毒";
-          prose = `剛觸到藥草，一條赤練蛇猛地從石縫竄出咬中手背！你急忙甩開退後，傷處卻已隱隱發麻。`;
-          notes.push({ text: "*氣血 -15，陷入「中毒」*", type: "loss" });
-        }
-        break;
-      }
-      case "sc_stream_search": {
-        if (Math.random() < 0.6) {
-          addItem("金創藥", 1);
-          prose = `你在溪邊石縫裡翻出一只防水油布包，裡頭竟還剩一瓶完好的【金創藥】。`;
-          notes.push({ text: "*獲得：金創藥 x1*", type: "gain" });
-        } else {
-          state.hp = Math.min(100, state.hp + 8);
-          prose = `溪水冰涼清冽，你掬水洗臉提神，精神清爽了不少。`;
-          notes.push({ text: "*氣血 +8*", type: "gain" });
-        }
-        break;
-      }
-
-      case "__free__": {
-        prose = resolveFreeAction(labelText, notes);
-        break;
-      }
-      default: {
-        prose = `你收斂心神，繼續沿著眼前的江湖路往前走去。`;
-      }
-    }
-
-    if (!customChoices) {
-      const next = buildNextScene(notes);
-      prose = `${prose}\n\n${next.prose}`;
-      customChoices = next.choices;
-    }
-
-    commitTurn(labelText, prose, customChoices, notes);
-  }
-
-  function resolveFreeAction(rawText, notes) {
-    const t = rawText.trim();
-    const locName = LOCS[state.location].name;
-
-    if (/療傷|吃藥|包紮|金創藥|解毒|乾糧/.test(t)) {
-      if (hasItem("解毒散") && state.injury === "中毒") {
-        removeItem("解毒散", 1);
-        state.injury = null;
-        state.hp = Math.min(100, state.hp + 15);
-        notes.push({ text: "*服下解毒散，餘毒已清*", type: "gain" });
-        return `你立刻取出【解毒散】和著清水服下，片刻後胸口悶窒感漸散，手指麻木也退了下去。`;
-      }
-      if (hasItem("金創藥") && (state.injury === "外傷流血" || state.hp < 85)) {
-        removeItem("金創藥", 1);
-        state.injury = null;
-        state.hp = Math.min(100, state.hp + 28);
-        notes.push({ text: "*敷上金創藥，外傷止血且氣血 +28*", type: "gain" });
-        return `你撕開布條將【金創藥】均勻敷在傷處，清涼藥力滲入肌膚，鮮血頓時止住。`;
-      }
-      if (hasItem("粗製乾糧")) {
-        removeItem("粗製乾糧", 1);
-        state.hp = Math.min(100, state.hp + 15);
-        notes.push({ text: "*食用乾糧，氣血 +15*", type: "gain" });
-        return `你掏出乾糧啃了幾口，腹中有了暖意，氣力也恢復了些許。`;
-      }
-      return `你伸手往行囊摸去，裡頭卻沒有合適的藥品或乾糧可用。`;
-    }
-
-    if (/殺價|討價|談價|便宜/.test(t)) {
-      notes.push({ text: "*一番唇槍舌劍*", type: "info" });
-      return `你在${locName}與對方來回拉扯價碼，話說得滴水不漏。對方被你磨得沒了脾氣，無奈搖頭道：「行行行，算你便宜幾文便是。」`;
-    }
-
-    if (/翻牆|潛入|偷|摸/.test(t)) {
-      if (Math.random() < 0.6) {
-        const c = randInt(8, 18);
-        state.silver += c;
-        notes.push({ text: `*趁夜色摸得銀兩 ${c} 文*`, type: "gain" });
-        return `你躡手躡腳借著陰影翻過矮牆，在角落無人處摸到一個遺落的錢袋，裡頭裝著 ${c} 文碎銀。`;
-      }
-      state.hp = Math.max(1, state.hp - 10);
-      notes.push({ text: "*失足驚動暗哨，氣血 -10*", type: "loss" });
-      return `你剛翻上牆頭，腳下瓦片忽然鬆動「嘩啦」作響，險些被暗處巡哨的人拿住，急忙翻身滾落退走，身上擦破了些皮。`;
-    }
-
-    if (/拔刀|動手|打|殺|搶/.test(t)) {
-      if (state.location === "qingshi_town" || state.location === "tea_house") {
-        state.reputation -= 10;
-        state.hp = Math.max(1, state.hp - 12);
-        notes.push({ text: "*在市鎮鬧事遭捕快驅趕，氣血 -12、名聲 -10*", type: "loss" });
-        return `你在${locName}當眾拔刀動粗，立刻引來幾名巡街捕快吹哨圍堵！一番拉扯後你雖突圍而出，卻也挨了幾記齊眉棍。`;
-      }
-      const c = randInt(10, 22);
-      state.silver += c;
-      notes.push({ text: `*以武服人，獲得銀兩 ${c} 文*`, type: "gain" });
-      return `你在${locName}果斷亮出兵刃搶佔先機，淩厲氣勢果然鎮住了暗中窺伺的宵小，對方倉皇退走時丟下了 ${c} 文散碎銀兩。`;
-    }
-
-    notes.push({ text: "*江湖隨你的意念推進了一步*", type: "info" });
-    return `在${locName}之中，你依著心意「${t}」。周遭眾人神色微變，各自揣測著你的深淺，局勢也隨之悄然轉動。`;
-  }
-
-  function commitTurn(chosenText, prose, choices, notes) {
-    state.choices = choices;
-    state.log.push({
-      turn: state.turn,
-      loc: LOCS[state.location].name,
-      time: SHICHEN[state.shichenIdx],
-      chosen: chosenText,
-      prose,
-      notes
-    });
-    if (state.log.length > 60) state.log.shift();
-    save();
-    render();
-  }
-
-  function render() {
-    if (!state) {
-      $("intro-overlay").classList.remove("hidden");
-      return;
-    }
-    $("intro-overlay").classList.add("hidden");
-
-    $("hdr-sub").textContent = `${state.name}・${LOCS[state.location].name}・第 ${state.turn} 回`;
-    const qiBtn = $("btn-qi");
-    qiBtn.classList.remove("low", "inf");
-    if (state.isInfiniteQi) {
-      qiBtn.classList.add("inf");
-      $("hdr-qi").textContent = "∞ (無限)";
-    } else {
-      $("hdr-qi").textContent = state.qi;
-      if (state.qi <= 5) qiBtn.classList.add("low");
-    }
-
-    // Show compass map button after turn 2 ("走得夠遠，輸入列旁會多出一枚🧭")
-    $("btn-map").classList.toggle("hidden", state.turn < 2);
-
-    const scroll = $("story-scroll");
-    scroll.innerHTML = "";
-    state.log.forEach((entry, idx) => {
-      const isLast = idx === state.log.length - 1;
-      const art = document.createElement("article");
-      art.className = "turn-entry";
-
-      const hdr = document.createElement("div");
-      hdr.className = "turn-header";
-      hdr.innerHTML = `<span class="turn-num">第 ${entry.turn} 回</span><span>${entry.loc}・${entry.time}</span>`;
-      art.appendChild(hdr);
-
-      if (entry.chosen) {
-        const ch = document.createElement("div");
-        ch.className = "chosen-line";
-        ch.textContent = entry.chosen;
-        art.appendChild(ch);
-      }
-
-      const pr = document.createElement("div");
-      pr.className = "prose";
-      pr.textContent = entry.prose;
-      art.appendChild(pr);
-
-      if (entry.notes && entry.notes.length > 0) {
-        const nw = document.createElement("div");
-        nw.className = "sys-notes";
-        entry.notes.forEach(n => {
-          const d = document.createElement("div");
-          d.className = `sys-note ${n.type || ""}`;
-          d.textContent = n.text;
-          nw.appendChild(d);
-        });
-        art.appendChild(nw);
-      }
-
-      // Render numbered choices inline at the end of the latest story turn
-      if (isLast && state.choices && state.choices.length > 0) {
-        const noQi = !state.isInfiniteQi && state.qi < 1;
-        const cw = document.createElement("div");
-        cw.className = "inline-choices";
-        state.choices.forEach((c, cIdx) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "choice-item";
-          btn.disabled = noQi;
-          btn.innerHTML = `<span class="c-idx">${cIdx + 1}.</span><span><span class="c-tag">【${c.tag}】</span>${c.text}</span>`;
-          btn.onclick = () => handleChoice(c.act, `${cIdx + 1}. 【${c.tag}】${c.text}`);
-          cw.appendChild(btn);
-        });
-        art.appendChild(cw);
-      }
-
-      scroll.appendChild(art);
-    });
-
-    scroll.scrollTop = scroll.scrollHeight;
-
-    const noQiFree = !state.isInfiniteQi && state.qi < 2;
-    const noQiAny = !state.isInfiniteQi && state.qi < 1;
-    $("qi-stop-bar").classList.toggle("hidden", !noQiAny);
-    $("user-input").disabled = noQiAny;
-    $("btn-send").disabled = noQiAny;
-    $("btn-send").textContent = state.isInfiniteQi ? "送出 (∞)" : (noQiFree ? "限選號碼" : "送出");
-  }
-
-  function openModal(id) {
-    if (id === "qi-modal") refreshQiModal();
-    if (id === "more-modal") refreshMoreModal();
-    if (id === "map-modal") refreshMapModal();
-    $(id).classList.remove("hidden");
-  }
-
-  function closeModal(id) {
-    $(id).classList.add("hidden");
-  }
-
-  function refreshQiModal() {
-    if (state.isInfiniteQi) {
-      $("qi-status-txt").textContent = "∞ 無限真氣（管理者模式已開啟）";
-      $("qi-status-txt").style.color = "#9ce2a8";
-      $("qi-rule-txt").textContent = "所有選項與自由打字行動皆不扣除真氣。";
-      $("btn-off-inf").classList.remove("hidden");
-    } else {
-      $("qi-status-txt").textContent = `${state.qi} 點永久真氣`;
-      $("qi-status-txt").style.color = "#93daf3";
-      $("qi-rule-txt").textContent = "點選編號選項扣 1 點；自由打字行動扣 2 點。";
-      $("btn-off-inf").classList.add("hidden");
-    }
-    $("btn-meditate").disabled = state.meditateCd > 0;
-    $("btn-meditate").textContent = state.meditateCd > 0 ? `冷卻 ${state.meditateCd} 回` : "調息";
-    $("btn-gift").disabled = state.giftClaimed;
-    $("btn-gift").textContent = state.giftClaimed ? "已領取" : "領取 +20";
-    $("pwd-feedback").innerHTML = "";
-  }
-
-  function refreshMapModal() {
-    const body = $("map-body");
-    body.innerHTML = "";
-    const cur = LOCS[state.location];
-    Object.values(LOCS).forEach(loc => {
-      const isCur = loc.id === state.location;
-      const isNeb = cur.neighbors.includes(loc.id);
-      const sec = document.createElement("div");
-      sec.className = "card-sec";
-      if (isCur) sec.style.borderColor = "var(--accent)";
-      sec.innerHTML = `
-        <div class="row-between" style="padding:0;border:none;">
+          <!-- Innate Stats (天資) -->
+          <div class="elevated-surface rounded-xl p-3.5">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-medium muted-text">天資底牌（將影響武學領悟與支線判定）</span>
+              <button type="button" id="btn-reroll-stats" class="text-xs accent-text hover:underline cursor-pointer">🎲 重擲天資</button>
+            </div>
+            <div class="grid grid-cols-4 gap-2 text-center">
+              <div class="p-2 rounded-lg card-surface">
+                <div class="text-[11px] muted-text">膂力</div>
+                <div id="stat-str" class="text-base font-bold accent-text">2</div>
+              </div>
+              <div class="p-2 rounded-lg card-surface">
+                <div class="text-[11px] muted-text">悟性</div>
+                <div id="stat-int" class="text-base font-bold accent-text">3</div>
+              </div>
+              <div class="p-2 rounded-lg card-surface">
+                <div class="text-[11px] muted-text">福緣</div>
+                <div id="stat-luck" class="text-base font-bold accent-text">2</div>
+              </div>
+              <div class="p-2 rounded-lg card-surface">
+                <div class="text-[11px] muted-text">魅力</div>
+                <div id="stat-cha" class="text-base font-bold accent-text">2</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Origin / Fate -->
           <div>
-            <div style="font-weight:700;color:${isCur ? "var(--accent)" : "var(--text)"};">${loc.name} ${isCur ? "（目前所在）" : ""}</div>
-            <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${loc.desc}</div>
+            <label class="block text-xs font-medium muted-text mb-1.5">命格與身世（選填，留空則照劇本開局）</label>
+            <textarea id="input-origin" rows="2" maxlength="120" class="w-full px-3.5 py-2 rounded-xl text-xs elevated-surface focus:outline-none resize-none" style="color: var(--text-main);" placeholder="例：牛家村遺孤，懷中藏著半幅殘破劍譜…"></textarea>
+          </div>
+
+          <button type="button" id="btn-enter-jianghu" class="w-full py-3 rounded-xl font-bold text-sm accent-bg hover:opacity-90 transition cursor-pointer shadow-lg">
+            🔥 踏入江湖（贈 40 點永久真氣・隨時間回復）
+          </button>
+        </div>
+      </section>
+
+      <!-- SCREEN 2: 江湖主介面 -->
+      <section id="screen-play" class="hidden flex-1 flex flex-col gap-3">
+        <!-- Era & Growth Status Strip -->
+        <div class="card-surface rounded-xl px-3.5 py-2.5 space-y-2 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span id="play-char-title" class="font-bold accent-text">俠士・沈硯</span>
+              <span id="play-era-badge" class="px-2 py-0.5 rounded-full text-[11px] accent-soft-bg">前傳・風雲初起</span>
+              <span id="play-location" class="muted-text">📍 牛家村</span>
+            </div>
+            <div class="flex items-center gap-3 muted-text">
+              <span>氣血：<strong id="play-hp" style="color: var(--text-main);">100/100</strong></span>
+              <span>銀兩：<strong id="play-silver" class="accent-text">15 兩</strong></span>
+            </div>
+          </div>
+          <!-- RPG Growth Metrics -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t text-[11px] muted-text" style="border-color: var(--border-color);">
+            <div class="flex flex-wrap items-center gap-3">
+              <span>境界：<strong id="play-realm" class="accent-text">初入江湖</strong></span>
+              <span>修為：<strong id="play-power" style="color: var(--text-main);">10</strong></span>
+              <span>俠義：<strong id="play-karma" style="color: var(--text-main);">0</strong></span>
+              <span>軍功：<strong id="play-merit" style="color: var(--text-main);">0</strong></span>
+            </div>
+            <span id="play-branch-tag" class="text-[11px] muted-text">主線推進中</span>
           </div>
         </div>
-      `;
-      if (!isCur) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = `mini-btn ${isNeb ? "accent" : ""}`;
-        btn.disabled = !isNeb || (!state.isInfiniteQi && state.qi < 1);
-        btn.textContent = isNeb ? "前往 (-1💠)" : "未相連";
-        btn.onclick = () => {
-          closeModal("map-modal");
-          handleChoice(`go_${loc.id}`, `沿路徑前往【${loc.name}】`);
+
+        <!-- Story Log -->
+        <div id="story-container" class="flex-1 card-surface rounded-2xl p-4 sm:p-6 overflow-y-auto space-y-5 max-h-[50vh] min-h-[260px]">
+          <!-- Dynamic story entries injected here -->
+        </div>
+
+        <!-- Loading Indicator -->
+        <div id="story-loading" class="hidden card-surface rounded-xl px-4 py-3 text-xs flex items-center gap-2.5 accent-text">
+          <span class="animate-spin inline-block">☯️</span>
+          <span>天道運轉中，正在推演因果……</span>
+        </div>
+
+        <!-- Choices & Action Bar (or Ending Panel) -->
+        <div id="action-card" class="card-surface rounded-2xl p-3.5 space-y-3">
+          <div class="flex items-center justify-between gap-2 border-b pb-2" style="border-color: var(--border-color);">
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-action-tab="choices" class="action-tab px-3 py-1 rounded-lg text-xs font-medium accent-soft-bg cursor-pointer">1–5 選項</button>
+              <button type="button" data-action-tab="typing" class="action-tab px-3 py-1 rounded-lg text-xs font-medium btn-choice cursor-pointer">⌨️ 打字 <span class="opacity-70">(2氣)</span></button>
+              <button type="button" data-action-tab="intent" class="action-tab px-3 py-1 rounded-lg text-xs font-medium btn-choice cursor-pointer">🔮 意念 <span id="intent-cost-label" class="opacity-70">(新手免費)</span></button>
+            </div>
+            <span id="turn-mobile" class="text-[11px] muted-text sm:hidden">第 0 回</span>
+          </div>
+
+          <!-- Tab 1: Numbered Choices -->
+          <div id="panel-choices" class="space-y-2"></div>
+
+          <!-- Tab 2: Free Typing -->
+          <div id="panel-typing" class="hidden space-y-2">
+            <p class="text-[11px] muted-text">⚔️ 這是你在故事裡的行動（最多 40 字，消耗 2 點真氣）。你的行動會影響成長與主支線走向。</p>
+            <div class="flex gap-2">
+              <input id="input-typing" type="text" maxlength="40" class="flex-1 px-3 py-2 rounded-xl text-sm elevated-surface focus:outline-none" style="color: var(--text-main);" placeholder="輸入你要做的事或說的話…" />
+              <button type="button" id="btn-submit-typing" class="px-4 py-2 rounded-xl text-xs font-bold accent-bg cursor-pointer whitespace-nowrap">行動</button>
+            </div>
+          </div>
+
+          <!-- Tab 3: Intent Rewrite -->
+          <div id="panel-intent" class="hidden space-y-2">
+            <p class="text-[11px] muted-text">🔮 揮灑神念，強行扭轉江湖因果（新手前 3 手免費，之後每次 3 點真氣）。</p>
+            <textarea id="input-intent" rows="2" maxlength="200" class="w-full px-3 py-2 rounded-xl text-xs elevated-surface focus:outline-none resize-none" style="color: var(--text-main);" placeholder="說出你想扭轉的局面（例：我當場背出九陰真經總綱，震懾群雄…）"></textarea>
+            <div class="flex justify-end gap-2">
+              <button type="button" id="btn-clear-intent" class="px-3 py-1.5 rounded-lg text-xs btn-choice cursor-pointer">清空</button>
+              <button type="button" id="btn-submit-intent" class="px-4 py-1.5 rounded-lg text-xs font-bold accent-bg cursor-pointer">出招</button>
+            </div>
+          </div>
+
+          <!-- Ending Banner (shown when ending reached) -->
+          <div id="panel-ending" class="hidden elevated-surface rounded-xl p-4 space-y-3 text-center">
+            <div id="ending-title" class="text-lg font-bold accent-text">🏆 結局達成</div>
+            <p id="ending-summary" class="text-xs muted-text leading-relaxed"></p>
+            <div class="flex flex-wrap justify-center gap-2 pt-1">
+              <button type="button" id="btn-continue-wander" class="px-4 py-2 rounded-xl text-xs font-medium btn-choice cursor-pointer">繼續自由闖蕩</button>
+              <button type="button" id="btn-reincarnate" class="px-4 py-2 rounded-xl text-xs font-bold accent-bg cursor-pointer">🔄 再入輪迴（開新局）</button>
+            </div>
+          </div>
+
+          <!-- Bottom Quick Panels -->
+          <div class="pt-2 border-t flex flex-wrap items-center gap-1.5" style="border-color: var(--border-color);">
+            <button type="button" data-drawer="status" class="drawer-btn px-2.5 py-1.5 rounded-lg text-xs btn-choice cursor-pointer">📊 成長</button>
+            <button type="button" data-drawer="bag" class="drawer-btn px-2.5 py-1.5 rounded-lg text-xs btn-choice cursor-pointer">🎒 背包</button>
+            <button type="button" data-drawer="skills" class="drawer-btn px-2.5 py-1.5 rounded-lg text-xs btn-choice cursor-pointer">🥋 技能</button>
+            <button type="button" data-drawer="npcs" class="drawer-btn px-2.5 py-1.5 rounded-lg text-xs btn-choice cursor-pointer">👥 角色</button>
+            <button type="button" data-drawer="events" class="drawer-btn px-2.5 py-1.5 rounded-lg text-xs btn-choice cursor-pointer">📖 事件</button>
+            <button type="button" id="btn-open-redeem-quick" class="ml-auto px-2.5 py-1.5 rounded-lg text-xs accent-soft-bg cursor-pointer">🎁 兌換碼</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: 真氣與兌換碼 -->
+  <div id="modal-qi" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="card-surface rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-bold accent-text">🍶 真氣與兌換碼</h2>
+        <button type="button" class="close-modal text-lg muted-text hover:opacity-80 cursor-pointer" data-target="modal-qi">✕</button>
+      </div>
+
+      <div class="elevated-surface rounded-xl p-4 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs muted-text">當前真氣餘額</span>
+          <span id="modal-qi-value" class="text-xl font-bold accent-text">40 點</span>
+        </div>
+        <div class="flex items-center justify-between text-xs">
+          <span class="muted-text">隨時間自動回復</span>
+          <span id="modal-qi-regen-status" class="accent-text">每 60 秒 +1 點（上限 40）</span>
+        </div>
+        <div id="modal-qi-countdown" class="text-xs muted-text">⏳ 距離下次回復：計算中…</div>
+      </div>
+
+      <div class="space-y-2">
+        <label class="block text-xs font-medium muted-text">🎁 輸入天機兌換碼</label>
+        <div class="flex gap-2">
+          <input id="input-redeem-code" type="text" class="flex-1 px-3 py-2 rounded-xl text-sm elevated-surface focus:outline-none" style="color: var(--text-main);" placeholder="輸入兌換碼（例：123456）" />
+          <button type="button" id="btn-redeem" class="px-4 py-2 rounded-xl text-xs font-bold accent-bg cursor-pointer whitespace-nowrap">兌換</button>
+        </div>
+        <p class="text-[11px] muted-text">
+          提示：管理員代碼 <code class="px-1.5 py-0.5 rounded elevated-surface accent-text">123456</code> 可開啟「無限真氣模式」；禮包碼 <code class="px-1.5 py-0.5 rounded elevated-surface">BLADE888</code> 送 100 永久真氣。
+        </p>
+      </div>
+
+      <div id="admin-toggle-row" class="hidden elevated-surface rounded-xl p-3 flex items-center justify-between text-xs">
+        <span class="accent-text font-medium">👑 管理員無限真氣模式已啟用</span>
+        <button type="button" id="btn-disable-admin" class="px-2.5 py-1 rounded-lg btn-choice cursor-pointer">關閉無限</button>
+      </div>
+
+      <button type="button" class="close-modal w-full py-2.5 rounded-xl text-xs font-medium btn-choice cursor-pointer" data-target="modal-qi">關閉</button>
+    </div>
+  </div>
+
+  <!-- MODAL: 面板抽屜 (成長 / 背包 / 技能 / 角色 / 事件) -->
+  <div id="modal-drawer" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="card-surface rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl max-h-[82vh] flex flex-col">
+      <div class="flex items-center justify-between">
+        <h2 id="drawer-title" class="text-lg font-bold accent-text">📊 角色成長</h2>
+        <button type="button" class="close-modal text-lg muted-text hover:opacity-80 cursor-pointer" data-target="modal-drawer">✕</button>
+      </div>
+      <div id="drawer-body" class="flex-1 overflow-y-auto space-y-2.5 text-xs"></div>
+      <button type="button" class="close-modal w-full py-2.5 rounded-xl text-xs font-medium btn-choice cursor-pointer" data-target="modal-drawer">收起</button>
+    </div>
+  </div>
+
+  <!-- MODAL: 天機設置 -->
+  <div id="modal-settings" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="card-surface rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-bold accent-text">⚙️ 天機設置</h2>
+        <button type="button" class="close-modal text-lg muted-text hover:opacity-80 cursor-pointer" data-target="modal-settings">✕</button>
+      </div>
+
+      <div class="space-y-1.5">
+        <div class="text-xs font-medium muted-text">主題配色</div>
+        <div class="grid grid-cols-4 gap-2">
+          <button type="button" data-set-theme="dark" class="theme-opt py-2 rounded-lg text-xs btn-choice cursor-pointer">暗金</button>
+          <button type="button" data-set-theme="sakura" class="theme-opt py-2 rounded-lg text-xs btn-choice cursor-pointer">淡櫻</button>
+          <button type="button" data-set-theme="bamboo" class="theme-opt py-2 rounded-lg text-xs btn-choice cursor-pointer">青竹</button>
+          <button type="button" data-set-theme="parchment" class="theme-opt py-2 rounded-lg text-xs btn-choice cursor-pointer">淺黃</button>
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <div class="text-xs font-medium muted-text">劇情字級</div>
+        <div class="grid grid-cols-4 gap-2">
+          <button type="button" data-set-font="14px" class="font-opt py-2 rounded-lg text-xs btn-choice cursor-pointer">小</button>
+          <button type="button" data-set-font="16px" class="font-opt py-2 rounded-lg text-xs btn-choice cursor-pointer">標準</button>
+          <button type="button" data-set-font="18px" class="font-opt py-2 rounded-lg text-xs btn-choice cursor-pointer">大</button>
+          <button type="button" data-set-font="20px" class="font-opt py-2 rounded-lg text-xs btn-choice cursor-pointer">特大</button>
+        </div>
+      </div>
+
+      <div class="elevated-surface rounded-xl p-3.5 space-y-2">
+        <div class="text-xs font-bold accent-text">🧠 進階：自備 AI 金鑰推演（選填）</div>
+        <p class="text-[11px] muted-text">
+          預設使用內建「射雕前傳 ➔ 正傳 ➔ 後傳」完整主支線劇本；若填入你自己的 Gemini API Key，打字與意念會結合你當下的修為、俠義與主支線進度即時推演！
+        </p>
+        <input id="input-api-key" type="password" class="w-full px-3 py-2 rounded-lg text-xs card-surface focus:outline-none" style="color: var(--text-main);" placeholder="貼上 Gemini API Key（留空則使用內建劇本）" />
+        <button type="button" id="btn-save-api-key" class="w-full py-1.5 rounded-lg text-xs font-medium accent-soft-bg cursor-pointer">儲存金鑰設定</button>
+      </div>
+
+      <div class="pt-2 border-t space-y-2" style="border-color: var(--border-color);">
+        <button type="button" id="btn-reset-game" class="w-full py-2.5 rounded-xl text-xs font-medium border border-red-500/50 text-red-400 hover:bg-red-500/10 cursor-pointer">
+          ☠️ 兵解輪迴（刪除當前進度重來）
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2 rounded-full text-xs font-medium shadow-xl accent-bg"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'blade_rpg_shediao_v2';
+      const REGEN_INTERVAL_MS = 60000;
+      const REGEN_CAP = 40;
+      const RANDOM_NAMES = ['沈硯', '林清晏', '顧長卿', '陸離', '蘇晚晴', '葉孤鴻', '謝無咎', '楚千秋', '江晚吟', '蕭寒'];
+
+      // 根據武學修為自動計算境界
+      function computeRealm(power) {
+        if (power >= 120) return '絕頂五絕';
+        if (power >= 80) return '一代宗師';
+        if (power >= 50) return '名動一方';
+        if (power >= 25) return '略有小成';
+        return '初入江湖';
+      }
+
+      // 結局判定系統：依角色成長、俠義、軍功與主支線履歷決定結局
+      function evaluateEnding(s) {
+        if (s.flags.includes('reverse_jiuyin') && s.karma < 0) {
+          return {
+            title: '🌑 結局一：【西域魔尊・逆經獨步】',
+            summary: `你修成逆行九陰與西域毒功，行事亦正亦邪，連歐陽峰都對你忌憚三分。華山絕頂之上，群雄無人敢輕言勝你，唯獨昔日故人望著你的背影輕輕一嘆。`
+          };
+        }
+        if (s.merit >= 30 && s.power >= 85 && s.karma >= 25) {
+          return {
+            title: '🏆 結局二：【華山絕頂・一代宗師】',
+            summary: `你從牛家村與江南一路成長，歷經襄陽血戰並立下赫赫軍功，武學修為已臻「${computeRealm(s.power)}」。第三次華山論劍時，東邪黃藥士、西狂楊越、北俠郭青一致推舉你為新一代武林泰斗！`
+          };
+        }
+        if (s.merit >= 20 && s.karma >= 15) {
+          return {
+            title: '🛡️ 結局三：【襄陽柱石・忠義千秋】',
+            summary: `你將半生心血奉獻於襄陽城防，與郭青、黃絨並肩抵禦蒙古鐵騎，救下無數百姓。雖未爭奪天下第一虛名，『俠之大者』四字卻已刻入天下人心。`
+          };
+        }
+        if (s.flags.includes('peach_blossom') || s.flags.includes('gumu_heir')) {
+          return {
+            title: '🌸 結局四：【桃花古墓・逍遙散人】',
+            summary: `你避開了權謀與名利漩渦，在東海桃花島陣法與終南山古墓劍意之間尋得大道，從此與知己泛舟江南煙雨，笑看江湖風雲起落。`
+          };
+        }
+        return {
+          title: '🍃 結局五：【浪跡天涯・布衣俠影】',
+          summary: `你親歷了射雕三代江湖的悲歡離合，見證英雄起落與時代更迭。最終你收起長劍，留下一段無名傳說，踏入茫茫煙塵之中。`
         };
-        sec.querySelector(".row-between").appendChild(btn);
       }
-      body.appendChild(sec);
-    });
-  }
 
-  function refreshMoreModal() {
-    document.querySelectorAll("#more-tabs .tab-btn").forEach(b => {
-      b.classList.toggle("active", b.dataset.t === activeTab);
-    });
-    const body = $("more-body");
-    body.innerHTML = "";
+      // 射雕前傳 ➔ 正傳 ➔ 後傳（含主線與支線）完整劇本網
+      const STORY_NODES = {
+        // ===== 原味開局（可隨時切入前傳/正傳） =====
+        classic_start: {
+          era: '江湖序章',
+          branch: '序章',
+          location: '濃霧山林・篝火旁',
+          text: () =>
+            `你醒在一片濃霧的山林裡。不遠處燃著一堆將熄未熄的篝火，火旁坐著三個陌生人：抱著斷鞘長刀的灰衣漢子、轉著銅錢的青衫書生，以及撥弄火炭的斗篷老嫗。\n\n你摸了摸腰間，只剩一面刻著「牛家村」或「嘉興」字樣的微溫木牌。`,
+          choices: [
+            { text: '向三人打聽「牛家村」與全真教消息（切入射雕前傳主線）', next: 'shediao_pre_start', powerDelta: 5 },
+            { text: '趁夜趕往「嘉興醉仙樓」見識江南群雄（切入射雕正傳主線）', next: 'shediao_start', powerDelta: 5 },
+            { text: '先在篝火旁調息運功，穩固自身氣血與修為', next: 'classic_train', powerDelta: 8, hpDelta: 10 },
+            { text: '向青衫書生買一份江湖最新情報（-5 銀兩）', next: 'shediao_start', silverDelta: -5, karmaDelta: 3 },
+            { text: '檢查行囊木牌後獨自往終南山方向行去（切入射雕後傳）', next: 'shediao_seq_start', powerDelta: 5 }
+          ],
+          addNpc: [
+            { name: '灰衣刀客', role: '山林過客', desc: '沉默寡言，刀法深沉，似知曉江南諸多秘辛。', relation: '陌生' }
+          ],
+          addEvent: '序章：濃霧山林醒來，獲得通往射雕江湖的線索。'
+        },
+        classic_train: {
+          era: '江湖序章',
+          branch: '修煉支線',
+          location: '山林・朝陽坡',
+          text: () =>
+            `你依照體內殘存的吐納法門運轉一個周天，頓覺四肢百骸暖流湧動，武學修為微有精進。山霧散盡，遠方傳來馬蹄與鐘聲。`,
+          choices: [
+            { text: '循馬蹄聲前往臨安牛家村（進入射雕前傳）', next: 'shediao_pre_start', powerDelta: 5 },
+            { text: '南下嘉興醉仙樓（進入射雕正傳）', next: 'shediao_start', powerDelta: 5 },
+            { text: '直奔終南山重陽宮（進入射雕後傳）', next: 'shediao_seq_start', powerDelta: 5 }
+          ]
+        },
 
-    if (activeTab === "me") {
-      body.innerHTML = `
-        <div class="card-sec">
-          <h4>俠客近況</h4>
-          <div class="row-between"><span>名號</span><span>${state.name}（${state.gender}）</span></div>
-          <div class="row-between"><span>氣血</span><span>${state.hp} / 100</span></div>
-          <div class="row-between"><span>傷勢</span><span style="color:${state.injury ? "var(--danger)" : "var(--success)"}">${state.injury || "無傷"}</span></div>
-          <div class="row-between"><span>銀兩</span><span>${state.silver} 文</span></div>
-          <div class="row-between"><span>名聲</span><span>${state.reputation >= 0 ? "+" : ""}${state.reputation}</span></div>
-          <div class="row-between"><span>習得技藝</span><span>${state.skills.join("、") || "尚無"}</span></div>
-        </div>
-      `;
-    } else if (activeTab === "quests") {
-      const qHtml = state.quests.length
-        ? state.quests.map(q => `<div class="row-between"><div><div style="font-weight:700;color:var(--accent);">${q.title}</div><div style="font-size:12px;color:var(--text-muted);">目標：帶回青石鎮・酬勞 ${q.reward} 文・第 ${q.deadline} 回前</div></div></div>`).join("")
-        : `<div style="color:var(--text-dim);font-size:13px;">尚無進行中的委託，可在茶寮或客棧打聽。</div>`;
-      const doneHtml = state.completedQuests.length ? state.completedQuests.join("、") : "尚無";
-      body.innerHTML = `<div class="card-sec"><h4>進行中委託</h4>${qHtml}</div><div class="card-sec"><h4>已完成</h4><div style="font-size:13px;color:var(--text-muted);">${doneHtml}</div></div>`;
-    } else if (activeTab === "bag") {
-      const sec = document.createElement("div");
-      sec.className = "card-sec";
-      sec.innerHTML = `<h4>隨身行囊</h4>`;
-      if (state.items.length === 0) {
-        sec.innerHTML += `<div style="color:var(--text-dim);font-size:13px;">空空如也</div>`;
-      } else {
-        state.items.forEach(it => {
-          const row = document.createElement("div");
-          row.className = "row-between";
-          row.innerHTML = `<span>${it.name} × ${it.qty}</span>`;
-          if (["粗製乾糧", "金創藥", "解毒散"].includes(it.name)) {
-            const b = document.createElement("button");
-            b.type = "button";
-            b.className = "mini-btn accent";
-            b.textContent = "使用";
-            b.onclick = () => {
-              removeItem(it.name, 1);
-              if (it.name === "粗製乾糧") {
-                state.hp = Math.min(100, state.hp + 15);
-                toast("食用乾糧，氣血 +15");
-              } else if (it.name === "金創藥") {
-                state.hp = Math.min(100, state.hp + 28);
-                if (state.injury === "外傷流血") state.injury = null;
-                toast("敷上金創藥，外傷止血");
-              } else if (it.name === "解毒散") {
-                state.hp = Math.min(100, state.hp + 10);
-                if (state.injury === "中毒") state.injury = null;
-                toast("服下解毒散，餘毒已清");
-              }
-              save();
-              render();
-              refreshMoreModal();
-            };
-            row.appendChild(b);
+        // ===== 第一部：射雕前傳（牛家村・華山初論劍・大漠風雲） =====
+        shediao_pre_start: {
+          era: '前傳・風雲初起',
+          branch: '前傳主線',
+          location: '臨安・牛家村風雪夜',
+          text: (s) =>
+            `歲末大雪紛飛，牛家村外松林覆滿銀霜。你推開曲四酒館的木門避寒，只見爐火旁坐著全真教長春子「丘處玄」，正與兩名忠良之後飲酒長嘆。\n\n門外忽傳來金國王府追兵的鐵甲聲！丘處玄瞥見你身手矯健（當前修為 ${s.power}），沉聲道：「這位俠士，風雪夜路險惡，可願助貧道護送這雙遺孤？」`,
+          choices: [
+            { text: '【主線】拔劍相助丘處玄，迎戰金兵追兵（修為+12、俠義+10）', next: 'pre_snow_battle', powerDelta: 12, karmaDelta: 10, hpDelta: -10 },
+            { text: '【支線】暗中記下曲四酒館牆上的桃花島奇門暗號（悟性+1、開啟桃花支線）', next: 'branch_niujia_secret', flag: 'peach_blossom', intDelta: 1, powerDelta: 8 },
+            { text: '【支線】向丘處玄請教「華山初論劍」與《九陰真經》的往事（修為+10）', next: 'pre_huashan_lore', powerDelta: 10 },
+            { text: '【主線】接過信物北上大漠，尋訪年少「郭青」（修為+8、銀兩+5）', next: 'pre_desert_boy', powerDelta: 8, silverDelta: 5 },
+            { text: '靜觀其變，趁亂在酒館裡拿走一壺老酒與碎銀（俠義-5、銀兩+10）', next: 'pre_desert_boy', karmaDelta: -5, silverDelta: 10 }
+          ],
+          addNpc: [
+            { name: '丘處玄', role: '全真七子・長春子', desc: '武功高強、性情剛烈，與江南七怪立下十八年嘉興之約。', relation: '敬重' },
+            { name: '曲四', role: '牛家村酒館掌櫃', desc: '跛腳老者，實為東海桃花島門下，精通奇門遁甲。', relation: '神秘' }
+          ],
+          addEvent: '前傳主線：風雪牛家村初遇丘處玄，見證十八年之約起點。'
+        },
+        pre_snow_battle: {
+          era: '前傳・風雲初起',
+          branch: '前傳主線',
+          location: '牛家村・雪夜松林',
+          text: () =>
+            `雪花被劍氣震散！你與丘處玄聯手擊退完顏府親兵。丘處玄收劍入鞘，鄭重傳你「全真入門劍訣」：「貧道與江南七怪約定十八年後於嘉興醉仙樓一決高下。你既重義，日後若在塞外遇見『郭青』，務必照拂一二！」`,
+          choices: [
+            { text: '【主線】應諾北上塞外大漠，見證少年郭青成長（修為+10）', next: 'pre_desert_boy', powerDelta: 10, karmaDelta: 5 },
+            { text: '【支線】留下來跟隨曲四探索牛家村暗室機關（悟性+1）', next: 'branch_niujia_secret', flag: 'peach_blossom', intDelta: 1, powerDelta: 8 },
+            { text: '【主線】轉赴華山聽聞王重雲當年封存《九陰》之秘', next: 'pre_huashan_lore', powerDelta: 8 },
+            { text: '【推進正傳】苦修十餘載，直接南下嘉興醉仙樓赴約（修為+15）', next: 'shediao_start', powerDelta: 15 }
+          ],
+          addSkill: { name: '全真劍法（初式）', type: '武學', realm: '初窺門徑' }
+        },
+        pre_huashan_lore: {
+          era: '前傳・五絕秘辛',
+          branch: '前傳支線',
+          location: '華山・初論劍石坪',
+          text: () =>
+            `丘處玄細數當年「王重雲」力壓東邪「黃藥士」、西毒「歐陽峰」、南帝「一明」與北丐「洪九公」的華山論劍往事。你在石坪風雪中演練劍招，竟隱約感應到當年五絕留下的殘餘劍意！`,
+          choices: [
+            { text: '在石坪盤膝參悟全真內功吐納心法（修為+15、氣血+15）', next: 'pre_desert_boy', powerDelta: 15, hpDelta: 15 },
+            { text: '將心得記錄於行囊，轉赴塞外大漠尋找郭青（修為+10）', next: 'pre_desert_boy', powerDelta: 10 },
+            { text: '直接南下江南，迎接十八年後的醉仙樓盛會（推進至正傳）', next: 'shediao_start', powerDelta: 12 }
+          ],
+          addSkill: { name: '先天功（殘篇氣感）', type: '內功', realm: '初窺門徑' }
+        },
+        pre_desert_boy: {
+          era: '前傳・大漠風雲',
+          branch: '前傳主線',
+          location: '塞外大漠・黑風山崖',
+          text: () =>
+            `轉眼十餘載，大漠孤崖上，憨厚少年「郭青」正對著蒼松苦練掌法。深夜崖頂忽現黑風雙煞「梅玄風」的陰毒爪影！郭青危急之下以全真內功硬扛。`,
+          choices: [
+            { text: '【主線】飛身替郭青擋下梅玄風一爪，結下生死之交（俠義+12、修為+10）', next: 'shediao_start', powerDelta: 10, karmaDelta: 12, hpDelta: -12 },
+            { text: '【支線】趁梅玄風撤退時拾起《九陰真經》下卷殘頁（修為+15、俠義-5）', next: 'branch_reverse_jiuyin', flag: 'reverse_jiuyin', powerDelta: 15, karmaDelta: -5 },
+            { text: '【主線】與郭青約定江南再會，先行南下嘉興醉仙樓（推進至正傳）', next: 'shediao_start', powerDelta: 12 }
+          ],
+          addNpc: [
+            { name: '郭青', role: '大漠少俠', desc: '忠厚堅毅，受全真教與江南七怪調教，即將初入中原。', relation: '結拜之交' }
+          ],
+          addEvent: '前傳終章：塞外大漠相助少年郭青，十八年之約將至。'
+        },
+
+        // ===== 第二部：射雕正傳（嘉興醉仙樓・北丐傳功・桃花島・華山再論） =====
+        shediao_start: {
+          era: '正傳・江南風雲',
+          branch: '正傳主線',
+          location: '嘉興・醉仙樓二樓',
+          text: (s) =>
+            `江南煙雨迷濛，十八年之約將屆。你踏上嘉興醉仙樓時，靠窗坐著已長成厚實青年的「郭青」，身旁是聰慧靈動、手持翠竹棒的少女「黃絨」。另一側則是「楊平」與白衣「歐陽客」暗中窺伺。\n\n黃絨眼珠一轉，笑盈吟朝你舉杯：「我看你氣度不凡（修為 ${s.power}），敢不敢接青哥哥一掌，換我這道拿手好菜與九陰總綱線索？」`,
+          choices: [
+            { text: '【主線】穩步上前接郭青一招「亢龍有悔」，以武會友（修為+15、俠義+8）', next: 'main_hong_temple', powerDelta: 15, karmaDelta: 8, hpDelta: -10 },
+            { text: '【支線】稱讚黃絨聰慧，與她切磋桃花島奇門算數（悟性+1、桃花支線）', next: 'branch_peach_island', flag: 'peach_blossom', intDelta: 1, powerDelta: 10 },
+            { text: '【主線】當場揭穿楊平與歐陽客的陰謀，助丘處玄穩住局勢（俠義+12）', next: 'main_yanyu_tower', karmaDelta: 12, powerDelta: 10 },
+            { text: '【支線】暗中接觸歐陽客，打探西毒歐陽峰的《逆九陰》法門（俠義-10、修為+15）', next: 'branch_reverse_jiuyin', flag: 'reverse_jiuyin', karmaDelta: -10, powerDelta: 15 },
+            { text: '【主線】直奔城西破廟，搶先拜訪九指神丐「洪九公」（修為+12）', next: 'main_hong_temple', powerDelta: 12 }
+          ],
+          addNpc: [
+            { name: '郭青', role: '北俠雛形', desc: '剛出大漠，已得洪九公傳授降龍掌法，重情重義。', relation: '摯友' },
+            { name: '黃絨', role: '桃花島少主', desc: '冰雪聰明、機智百變，擅長打狗棒法與奇門料理。', relation: '賞識' }
+          ],
+          addEvent: '正傳主線：嘉興醉仙樓重逢郭青與黃絨，正式踏入中原群雄爭鋒。'
+        },
+        main_hong_temple: {
+          era: '正傳・北丐傳功',
+          branch: '正傳主線',
+          location: '嘉興・城西破廟',
+          text: () =>
+            `破廟裡飄著叫化雞的焦香，九指神丐「洪九公」啃著雞腿，雙眼精光四射地打量你：「小娃娃，你這身底子不錯！若願替老叫化去買一壺上好女兒紅，老叫化便教你幾手降龍掌與逍遙遊！」`,
+          choices: [
+            { text: '花十兩銀子買上好女兒紅孝敬洪九公（銀兩-10、獲降龍掌法、修為+18）', next: 'main_yanyu_tower', silverDelta: -10, powerDelta: 18, karmaDelta: 8, addSkill: { name: '降龍十八掌（前三式）', type: '武學', realm: '略有小成' } },
+            { text: '請黃絨施展絕頂廚藝替洪九公做菜，順勢學藝（修為+14、氣血+20）', next: 'main_yanyu_tower', powerDelta: 14, hpDelta: 20 },
+            { text: '向洪九公請教如何對抗西毒「歐陽峰」的蛤蟆功（修為+12）', next: 'main_yanyu_tower', powerDelta: 12 },
+            { text: '告別破廟，先去東海桃花島拜會黃藥士（進入桃花支線）', next: 'branch_peach_island', flag: 'peach_blossom', powerDelta: 10 }
+          ],
+          addNpc: [
+            { name: '洪九公', role: '北丐・丐幫幫主', desc: '武功蓋世卻性情率真，平生最重俠義與美食。', relation: '師友' }
+          ]
+        },
+        main_yanyu_tower: {
+          era: '正傳・煙雨決戰',
+          branch: '正傳主線',
+          location: '嘉興・煙雨樓',
+          text: () =>
+            `風雨交加的煙雨樓上，黃藥士吹奏玉簫、歐陽峰施展蛤蟆功、丘處玄布下天罡北斗陣，天下頂尖高手齊聚一堂！一場混戰中，楊平因暗算黃絨中了軟蝟甲劇毒而亡，局面一時大亂。`,
+          choices: [
+            { text: '【主線】助郭青護送黃絨突圍，抵擋歐陽峰追擊（修為+18、俠義+12）', next: 'main_second_huashan', powerDelta: 18, karmaDelta: 12, hpDelta: -15 },
+            { text: '【主線】協助丘處玄與江南義士穩住煙雨樓大局（俠義+15、軍功+10）', next: 'main_second_huashan', karmaDelta: 15, meritDelta: 10, powerDelta: 14 },
+            { text: '【支線】跟隨黃藥士前往桃花島解開奇門陣局（桃花支線）', next: 'branch_peach_island', flag: 'peach_blossom', powerDelta: 15 }
+          ],
+          addEvent: '正傳高潮：煙雨樓群雄混戰，見證五絕交鋒與楊平隕落。'
+        },
+        main_second_huashan: {
+          era: '正傳・二次論劍',
+          branch: '正傳主線',
+          location: '華山之巔・二次論劍',
+          text: () =>
+            `數年後華山再聚，歐陽峰逆練《九陰真經》神智癲狂卻武功蓋世，連黃藥士與洪九公亦難輕易勝之。郭青歷經磨難已成大俠，此刻正與群雄商議日後北上抗蒙護民之策。`,
+          choices: [
+            { text: '【推進後傳】十餘載時光流轉，隨因果前往終南山古墓與襄陽城（修為+15）', next: 'shediao_seq_start', powerDelta: 15 },
+            { text: '【支線】在華山雪峰獨自參悟高深內功（修為+20、氣血+20）', next: 'shediao_seq_start', powerDelta: 20, hpDelta: 20 },
+            { text: '【支線】先去探訪絕情谷與斷腸崖秘境', next: 'seq_valley', powerDelta: 12 }
+          ],
+          addEvent: '正傳終章：二次華山論劍落幕，天下大勢轉向終南山與襄陽戰場。'
+        },
+
+        // ===== 支線：桃花島 / 牛家村 / 逆九陰 =====
+        branch_niujia_secret: {
+          era: '支線・桃花奇門',
+          branch: '奇門支線',
+          location: '牛家村・曲四暗室',
+          text: () =>
+            `你解開牆上八卦暗格，竟在密室中發現一卷《落英神劍掌》圖譜與二十兩黃金！看來曲四當年是桃花島黃藥士的得意弟子。`,
+          choices: [
+            { text: '研習圖譜中的「落英神劍掌」要訣（修為+16、獲得武學）', next: 'branch_peach_island', powerDelta: 16, silverDelta: 20, addSkill: { name: '落英神劍掌', type: '武學', realm: '略有小成' } },
+            { text: '帶走盤纏，回到正傳嘉興醉仙樓主線', next: 'shediao_start', silverDelta: 20, powerDelta: 8 }
+          ]
+        },
+        branch_peach_island: {
+          era: '支線・東海桃花島',
+          branch: '奇門支線',
+          location: '東海・桃花島試劍亭',
+          text: () =>
+            `桃花林依五行八卦排列，稍有差池便會迷失其中。東邪「黃藥士」負手立於試劍亭前，冷冷瞥你一眼：「能走進我桃花陣的外人不多，接我三招彈指神通，便准你入島。」`,
+          choices: [
+            { text: '以自身悟性拆解五行步法，巧妙避開彈指神通（需悟性>=3，修為+20）', next: 'main_second_huashan', powerDelta: 20, reqInt: 3, addSkill: { name: '彈指神通（心法）', type: '武學', realm: '略有小成' } },
+            { text: '硬扛一指後抱拳認輸，反獲黃藥士賞識（氣血-15、修為+12）', next: 'main_second_huashan', hpDelta: -15, powerDelta: 12 },
+            { text: '拜別桃花島，直接前往多年後的終南山古墓（後傳）', next: 'shediao_seq_start', powerDelta: 10 }
+          ],
+          addNpc: [
+            { name: '黃藥士', role: '東海桃花島主', desc: '性情孤傲、博學多才，精通奇門五行、音律與彈指神通。', relation: '考驗' }
+          ],
+          addEvent: '支線成就：踏足東海桃花島，見識黃藥士奇門絕學。'
+        },
+        branch_reverse_jiuyin: {
+          era: '支線・逆經之道',
+          branch: '邪道支線',
+          location: '西域・白駝山秘洞',
+          text: () =>
+            `你翻閱殘缺的《九陰》逆行法門，經脈雖隱隱作痛，內力卻在短時間內暴漲！西毒「歐陽峰」的使者悄然現身，邀你聯手爭奪天下第一。`,
+          choices: [
+            { text: '繼續強練逆九陰功法，追求極致戰力（修為+25、俠義-15、氣血-15）', next: 'shediao_seq_start', powerDelta: 25, karmaDelta: -15, hpDelta: -15, addSkill: { name: '逆行九陰（殘篇）', type: '內功', realm: '登峰造極' } },
+            { text: '及時收手懸崖勒馬，轉往終南山重歸正道（修為+10、俠義+5）', next: 'shediao_seq_start', powerDelta: 10, karmaDelta: 5 }
+          ],
+          addEvent: '支線抉擇：接觸西域《逆九陰》禁術，內力激增卻埋下因果隱憂。'
+        },
+
+        // ===== 第三部：射雕後傳（終南山古墓・重劍劍塚・襄陽大戰・華山終局） =====
+        shediao_seq_start: {
+          era: '後傳・神雕俠影',
+          branch: '後傳主線',
+          location: '終南山・重陽宮外松林',
+          text: (s) =>
+            `十餘載春秋轉瞬而逝。終南山雲霧深處，楊平之子「楊越」正與全真道士爭執；古墓石門前，白衣出塵的「小嵐女」靜立如霜，山道下方卻傳來赤練仙子「李莫憂」的冰魄銀針破空聲！\n\n（你當前境界：${computeRealm(s.power)}・修為 ${s.power}）`,
+          choices: [
+            { text: '【主線】出手替楊越與小嵐女擊退李莫憂，踏入活死人墓（修為+15、俠義+10）', next: 'seq_gumu', flag: 'gumu_heir', powerDelta: 15, karmaDelta: 10, hpDelta: -10 },
+            { text: '【支線】隨楊越前往獨孤劍塚，領悟「重劍無鋒，大巧不工」（膂力+1、修為+20）', next: 'seq_sword_tomb', powerDelta: 20, strDelta: 1 },
+            { text: '【主線】直接南下襄陽城，助中年郭青、黃絨抵禦蒙古大軍（軍功+15）', next: 'seq_xiangyang', meritDelta: 15, powerDelta: 12 },
+            { text: '【支線】前往絕情谷探查情花之毒與十六年之約（福緣+1）', next: 'seq_valley', luckDelta: 1, powerDelta: 12 }
+          ],
+          addNpc: [
+            { name: '楊越', role: '古墓派傳人・西狂', desc: '楊平之子，性情桀驁重情，日後練成玄鐵重劍與黯然銷魂掌。', relation: '投緣' },
+            { name: '小嵐女', role: '古墓派掌門', desc: '白衣勝雪，出塵絕世，擅長玉女素心劍法。', relation: '清冷' },
+            { name: '李莫憂', role: '赤練仙子', desc: '小嵐女師姐，性情狠辣，擅使五毒神掌與冰魄銀針。', relation: '敵對' }
+          ],
+          addEvent: '後傳主線：終南山古墓前遇見楊越與小嵐女，迎戰李莫憂。'
+        },
+        seq_gumu: {
+          era: '後傳・古墓傳承',
+          branch: '古墓支線',
+          location: '終南山・活死人墓石室',
+          text: () =>
+            `你隨楊越、小嵐女走進刻滿王重雲《九陰》石刻的密室，並在寒玉床上調息運功。寒氣化作精純內息，令你對《玉女素心劍》豁然貫通。`,
+          choices: [
+            { text: '在寒玉床上靜修一週天（修為+18、氣血+25、獲玉女劍法）', next: 'seq_xiangyang', powerDelta: 18, hpDelta: 25, addSkill: { name: '玉女素心劍（精要）', type: '武學', realm: '略有小成' } },
+            { text: '邀楊越同赴襄陽城頭支援郭青夫婦（俠義+10、軍功+10）', next: 'seq_xiangyang', karmaDelta: 10, meritDelta: 10, powerDelta: 12 },
+            { text: '前往劍塚尋訪玄鐵重劍（修為+15）', next: 'seq_sword_tomb', powerDelta: 15 }
+          ]
+        },
+        seq_sword_tomb: {
+          era: '後傳・重劍無鋒',
+          branch: '劍塚支線',
+          location: '深谷山崖・獨孤劍塚',
+          text: () =>
+            `山洪奔騰如雷，楊越揮動玄鐵重劍在激流中練劍，身旁一隻神雕低鳴相伴。你觀摩其劍勢，頓悟「重劍無鋒，大巧不工」八字真諦！`,
+          choices: [
+            { text: '於瀑布激流中苦練重劍意境（修為+25、獲重劍心法）', next: 'seq_xiangyang', powerDelta: 25, hpDelta: -10, addSkill: { name: '玄鐵重劍意（無鋒）', type: '武學', realm: '登峰造極' } },
+            { text: '隨楊越趕往襄陽城解救郭湘與全城百姓（軍功+15、俠義+12）', next: 'seq_xiangyang', meritDelta: 15, karmaDelta: 12, powerDelta: 15 }
+          ]
+        },
+        seq_valley: {
+          era: '後傳・十六年約',
+          branch: '絕情谷支線',
+          location: '絕情谷・斷腸崖畔',
+          text: () =>
+            `斷腸崖上刻著「十六年後，在此相會」八個大字。你在崖畔尋獲「玉蜂漿」與「斷腸草」，足以化解情花奇毒。`,
+          choices: [
+            { text: '將玉蜂漿交予楊越與小嵐女，成全一段佳話（俠義+15、氣血+20）', next: 'seq_xiangyang', karmaDelta: 15, hpDelta: 20, powerDelta: 10 },
+            { text: '收為己用，直接趕往襄陽最終戰場（修為+15）', next: 'seq_xiangyang', powerDelta: 15 }
+          ]
+        },
+        seq_xiangyang: {
+          era: '後傳・襄陽決戰',
+          branch: '後傳主線',
+          location: '襄陽城・北門城樓',
+          text: (s) =>
+            `戰鼓震天！蒙古國師「金輪法皇」率十萬大軍兵臨襄陽城下，更挾持了郭青之女「郭湘」於高台之上！城樓上中年「郭青」與「黃絨」正浴血指揮守軍，見你（修為 ${s.power}・軍功 ${s.merit}）率援軍趕到，士氣大振！`,
+          choices: [
+            { text: '【決戰】與楊越聯手飛石破高台，硬撼金輪法皇五輪大法（修為+20、軍功+20、俠義+15）', next: 'seq_final_huashan', powerDelta: 20, meritDelta: 20, karmaDelta: 15, hpDelta: -20 },
+            { text: '【智取】隨黃絨調度奇門陣法火燒敵營糧草（軍功+18、俠義+12）', next: 'seq_final_huashan', meritDelta: 18, karmaDelta: 12, powerDelta: 15 },
+            { text: '【護民】獨自衝入亂軍護送郭湘與城中老弱撤離（俠義+20、軍功+12）', next: 'seq_final_huashan', karmaDelta: 20, meritDelta: 12, powerDelta: 12, hpDelta: -15 },
+            { text: '【邪道】趁亂奪取金輪法皇的《龍象般若功》秘笈後抽身而去（修為+25、俠義-20）', next: 'seq_final_huashan', powerDelta: 25, karmaDelta: -20 }
+          ],
+          addNpc: [
+            { name: '金輪法皇', role: '蒙古國師', desc: '龍象般若功練至第十層，威勢驚人，為襄陽大戰最大強敵。', relation: '宿敵' },
+            { name: '郭湘', role: '小東邪', desc: '郭青與黃絨之次女，豪爽靈動，心懷江湖俠氣。', relation: '友善' }
+          ],
+          addEvent: '後傳高潮：襄陽大戰爆發，於城樓與高台迎戰金輪法皇。'
+        },
+        seq_final_huashan: {
+          era: '終局・華山定鼎',
+          branch: '三代總結局',
+          location: '華山之巔・第三次論劍',
+          text: (s) =>
+            `襄陽圍解，天下暫安。秋高氣爽之際，華山絕頂迎來第三次論劍：東邪「黃藥士」、西狂「楊越」、北俠「郭青」、南僧「一明」與老頑童「周伯達」齊聚一堂。\n\n眾人看著一路從前傳走來的你（當前境界：${computeRealm(s.power)}｜修為 ${s.power}｜俠義 ${s.karma}｜軍功 ${s.merit}），舉杯相邀：「這片江湖的最終章，由你親手落筆。」`,
+          choices: [
+            { text: '🏆 結算此生因果，見證屬於你的射雕最終結局', next: '__ENDING__' },
+            { text: '暫不收官，留在江湖繼續自由闖蕩（轉為自由探索）', next: 'classic_train', powerDelta: 5 }
+          ]
+        }
+      };
+
+      // 自由打字 / 意念 / AI 失敗時的保底推演
+      function generateDynamicFallback(actionText, mode) {
+        const prefix =
+          mode === 'intent'
+            ? `【🔮 意念扭轉因果】你心念一動：「${actionText}」。\n\n剎那間，周遭風雲隨你心意劇變！`
+            : mode === 'typing'
+            ? `你照著心中所想付諸行動：「${actionText}」。\n\n`
+            : `你選擇了「${actionText}」。\n\n`;
+
+        const pool = [
+          {
+            loc: state.location,
+            body: `${prefix}此舉在江湖中掀起一陣波瀾，郭青與黃絨聞訊對你刮目相看，你的武學實戰感悟又深了一層。`,
+            choices: [
+              { text: '趁勢推進射雕正傳（前往嘉興醉仙樓）', next: 'shediao_start', powerDelta: 8 },
+              { text: '前往終南山古墓與襄陽戰場（推進後傳）', next: 'shediao_seq_start', powerDelta: 10 },
+              { text: '赴襄陽北門城樓參與守城決戰', next: 'seq_xiangyang', meritDelta: 10 },
+              { text: '登華山之巔結算最終江湖結局', next: 'seq_final_huashan' }
+            ],
+            powerDelta: 8,
+            karmaDelta: 4
+          },
+          {
+            loc: state.location,
+            body: `${prefix}你在暗巷與茶棚之間獲得一份前朝江湖密報，順手擊退了幾名窺伺的金國探子，囊中多了十兩盤纏。`,
+            choices: [
+              { text: '帶着情報前往嘉興煙雨樓支援群雄', next: 'main_yanyu_tower', powerDelta: 8 },
+              { text: '趕往終南山活死人墓修煉內功', next: 'seq_gumu', powerDelta: 10 },
+              { text: '前往絕情谷斷腸崖查探秘寶', next: 'seq_valley', powerDelta: 8 },
+              { text: '登華山之巔結算最終江湖結局', next: 'seq_final_huashan' }
+            ],
+            silverDelta: 10,
+            powerDelta: 6
           }
-          sec.appendChild(row);
-        });
+        ];
+        return pool[Math.floor(Math.random() * pool.length)];
       }
-      body.appendChild(sec);
-    } else if (activeTab === "npc") {
-      const sec = document.createElement("div");
-      sec.className = "card-sec";
-      sec.innerHTML = `<h4>江湖人物印象</h4>`;
-      Object.values(state.npcs).forEach(n => {
-        const row = document.createElement("div");
-        row.className = "row-between";
-        row.innerHTML = `<div><div style="font-weight:700;">${n.name}（${n.role}）</div><div style="font-size:12px;color:var(--text-muted);">${n.note}</div></div><span style="font-size:12px;color:var(--accent);">${n.attitude}</span>`;
-        sec.appendChild(row);
-      });
-      body.appendChild(sec);
-    } else if (activeTab === "sys") {
-      body.innerHTML = `
-        <div class="card-sec">
-          <h4>重新踏入江湖</h4>
-          <p style="font-size:13px;color:var(--text-muted);margin:0 0 12px;">清除目前進度並重新體驗不同的篝火開局與隨機事件。</p>
-          <button type="button" class="mini-btn" id="btn-reset" style="border-color:rgba(223,107,101,0.5);color:#f4a49f;">重開新局</button>
-        </div>
-      `;
-      $("btn-reset").onclick = () => {
-        try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
-        state = null;
-        closeModal("more-modal");
-        rollName();
-        render();
-        toast("已重置江湖進度");
+
+      let state = {
+        started: false,
+        ended: false,
+        worldMode: 'shediao_pre',
+        era: '前傳・風雲初起',
+        branch: '前傳主線',
+        gender: '俠士',
+        name: '沈硯',
+        origin: '',
+        stats: { str: 2, int: 3, luck: 2, cha: 2 },
+        power: 10,
+        karma: 0,
+        merit: 0,
+        flags: [],
+        qi: 40,
+        unlimitedQi: false,
+        lastRegenAt: Date.now(),
+        redeemedCodes: [],
+        turn: 0,
+        freeIntentLeft: 3,
+        hp: 100,
+        maxHp: 100,
+        silver: 15,
+        location: '臨安・牛家村風雪夜',
+        currentNode: 'shediao_pre_start',
+        currentChoices: [],
+        history: [],
+        bag: [
+          { id: 'item_food', name: '乾糧', type: '食物', desc: '硬邦邦的麥餅，可恢復 10 點氣血。', qty: 2 },
+          { id: 'item_med', name: '金瘡藥', type: '丹藥', desc: '江湖常見外傷藥，可恢復 20 點氣血。', qty: 1 },
+          { id: 'item_wood', name: '江湖信物木牌', type: '奇珍', desc: '刻著微溫暗紋的木牌，串聯三代江湖因果。', qty: 1 }
+        ],
+        skills: [
+          { name: '基礎拳腳', type: '武學', realm: '略有小成' },
+          { name: '吐納養氣訣', type: '內功', realm: '初窺門徑' }
+        ],
+        npcs: [],
+        events: [],
+        theme: 'dark',
+        fontSize: '16px',
+        apiKey: ''
       };
-    }
-  }
 
-  function rollName() {
-    $("name-input").value = pick(introGender === "俠士" ? NAMES_M : NAMES_F);
-  }
+      const el = (id) => document.getElementById(id);
 
-  function bind() {
-    document.querySelectorAll(".gender-btn").forEach(b => {
-      b.onclick = () => {
-        document.querySelectorAll(".gender-btn").forEach(x => x.classList.remove("active"));
-        b.classList.add("active");
-        introGender = b.dataset.g;
-        rollName();
-      };
-    });
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) state = Object.assign({}, state, JSON.parse(raw));
+        } catch (e) {}
+      }
 
-    $("btn-dice").onclick = rollName;
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
 
-    $("btn-enter").onclick = () => {
-      state = createNewGame(introGender, $("name-input").value.trim());
-      save();
-      render();
-    };
+      function showToast(msg) {
+        const t = el('toast');
+        t.textContent = msg;
+        t.classList.remove('hidden');
+        clearTimeout(t._timer);
+        t._timer = setTimeout(() => t.classList.add('hidden'), 2600);
+      }
 
-    $("btn-qi").onclick = () => openModal("qi-modal");
-    $("btn-open-qi").onclick = () => openModal("qi-modal");
-    $("btn-more").onclick = () => openModal("more-modal");
-    $("btn-map").onclick = () => openModal("map-modal");
+      function applyThemeAndFont() {
+        document.body.setAttribute('data-theme', state.theme || 'dark');
+        document.documentElement.style.setProperty('--font-story', state.fontSize || '16px');
+      }
 
-    document.querySelectorAll("[data-close]").forEach(b => {
-      b.onclick = () => closeModal(b.dataset.close);
-    });
-    document.querySelectorAll(".modal-backdrop").forEach(bd => {
-      bd.onclick = (e) => { if (e.target === bd) bd.classList.add("hidden"); };
-    });
-    document.querySelectorAll("#more-tabs .tab-btn").forEach(b => {
-      b.onclick = () => { activeTab = b.dataset.t; refreshMoreModal(); };
-    });
+      function processQiRegen() {
+        if (state.unlimitedQi) return;
+        const now = Date.now();
+        if (!state.lastRegenAt) state.lastRegenAt = now;
+        const elapsed = now - state.lastRegenAt;
+        if (elapsed >= REGEN_INTERVAL_MS) {
+          const ticks = Math.floor(elapsed / REGEN_INTERVAL_MS);
+          if (state.qi < REGEN_CAP) state.qi = Math.min(REGEN_CAP, state.qi + ticks);
+          state.lastRegenAt += ticks * REGEN_INTERVAL_MS;
+          saveState();
+        }
+      }
 
-    $("action-form").onsubmit = (e) => {
-      e.preventDefault();
-      const val = $("user-input").value.trim();
-      if (!val) return;
-      if (/^[1-4]$/.test(val)) {
-        const idx = parseInt(val, 10) - 1;
-        const c = state.choices[idx];
-        if (c) {
-          $("user-input").value = "";
-          handleChoice(c.act, `${idx + 1}. 【${c.tag}】${c.text}`);
+      function updateQiUI() {
+        processQiRegen();
+        if (state.unlimitedQi) {
+          el('qi-display').textContent = '∞ 無限';
+          el('qi-timer-badge').textContent = '管理員';
+          el('modal-qi-value').textContent = '∞ 無限真氣';
+          el('modal-qi-countdown').textContent = '👑 管理員代碼 123456 已啟用，所有行動免耗真氣';
+          el('admin-toggle-row').classList.remove('hidden');
+        } else {
+          el('qi-display').textContent = `${state.qi}`;
+          el('modal-qi-value').textContent = `${state.qi} 點`;
+          el('admin-toggle-row').classList.add('hidden');
+          if (state.qi >= REGEN_CAP) {
+            el('qi-timer-badge').textContent = '已滿';
+            el('modal-qi-countdown').textContent = `✅ 真氣已達隨時間回復上限（${REGEN_CAP} 點）；兌換碼可超過此上限。`;
+          } else {
+            const remainMs = Math.max(0, REGEN_INTERVAL_MS - (Date.now() - state.lastRegenAt));
+            const sec = Math.ceil(remainMs / 1000);
+            el('qi-timer-badge').textContent = `+1 (${sec}s)`;
+            el('modal-qi-countdown').textContent = `⏳ 距離下次自動回復 +1 點：${sec} 秒`;
+          }
+        }
+        el('turn-display').textContent = `第 ${state.turn} 回`;
+        el('turn-mobile').textContent = `第 ${state.turn} 回`;
+        el('intent-cost-label').textContent = state.freeIntentLeft > 0 ? `(新手免費剩${state.freeIntentLeft}次)` : '(3氣)';
+      }
+
+      function renderStoryLog() {
+        const container = el('story-container');
+        container.innerHTML = '';
+        state.history.forEach((entry) => {
+          const div = document.createElement('div');
+          if (entry.role === 'user') {
+            div.className = 'pl-3 border-l-2 text-xs italic muted-text';
+            div.style.borderColor = 'var(--accent)';
+            div.textContent = `➤ ${entry.text}`;
+          } else {
+            div.className = 'story-font whitespace-pre-line';
+            div.textContent = entry.text;
+          }
+          container.appendChild(div);
+        });
+        container.scrollTop = container.scrollHeight;
+      }
+
+      function renderChoices() {
+        const panel = el('panel-choices');
+        const endPanel = el('panel-ending');
+        panel.innerHTML = '';
+        if (state.ended) {
+          panel.classList.add('hidden');
+          endPanel.classList.remove('hidden');
           return;
         }
+        endPanel.classList.add('hidden');
+        panel.classList.remove('hidden');
+
+        state.currentChoices.forEach((c, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const lockedByInt = c.reqInt && state.stats.int < c.reqInt;
+          btn.disabled = !!lockedByInt;
+          btn.className = 'btn-choice w-full text-left px-3.5 py-2.5 rounded-xl text-sm flex items-start gap-2.5 cursor-pointer';
+          const label = lockedByInt ? `${c.text}（悟性不足 ${c.reqInt}）` : (c.text || c);
+          btn.innerHTML = `<span class="font-bold accent-text shrink-0">${idx + 1}.</span><span>${label}</span>`;
+          btn.addEventListener('click', () => handleChoice(idx));
+          panel.appendChild(btn);
+        });
       }
-      if (!state.isInfiniteQi && state.qi < 2) {
-        openModal("qi-modal");
-        return;
+
+      function renderStatusBar() {
+        el('play-char-title').textContent = `${state.gender}・${state.name}`;
+        el('play-era-badge').textContent = state.era;
+        el('play-location').textContent = `📍 ${state.location}`;
+        el('play-hp').textContent = `${state.hp}/${state.maxHp}`;
+        el('play-silver').textContent = `${state.silver} 兩`;
+        el('play-realm').textContent = computeRealm(state.power);
+        el('play-power').textContent = state.power;
+        el('play-karma').textContent = state.karma;
+        el('play-merit').textContent = state.merit;
+        el('play-branch-tag').textContent = state.branch || '主線推進中';
       }
-      $("user-input").value = "";
-      handleChoice("__free__", val);
-    };
 
-    $("btn-meditate").onclick = () => {
-      if (state.meditateCd > 0) return;
-      const gain = state.skills.includes("龜息吐納") ? 14 : 10;
-      state.qi += gain;
-      state.meditateCd = 3;
-      const notes = [{ text: `*靜坐調息，真氣恢復 ${gain} 點*`, type: "gain" }];
-      advanceTurn(notes);
-      commitTurn("靜坐調息", `你盤膝吐納了一個時辰，丹田微熱，真氣隨之回充了 ${gain} 點。`, state.choices, notes);
-      refreshQiModal();
-      toast(`調息完成，真氣 +${gain}`);
-    };
-
-    $("btn-gift").onclick = () => {
-      if (state.giftClaimed) return;
-      state.giftClaimed = true;
-      state.qi += 20;
-      save();
-      render();
-      refreshQiModal();
-      toast("已領取江湖引薦禮 +20 真氣");
-    };
-
-    $("btn-unlock").onclick = () => {
-      const pwd = $("admin-pwd").value.trim();
-      if (pwd === "123456") {
-        state.isInfiniteQi = true;
-        $("admin-pwd").value = "";
-        save();
-        render();
-        refreshQiModal();
-        $("pwd-feedback").innerHTML = `<div class="msg-ok">✔ 密碼正確，已開啟無限真氣模式。</div>`;
-        toast("已解鎖管理者無限真氣");
-      } else {
-        $("pwd-feedback").innerHTML = `<div class="msg-err">✖ 密碼錯誤，請再試一次。</div>`;
+      function consumeQi(cost) {
+        if (state.unlimitedQi || cost <= 0) return true;
+        if (state.qi < cost) {
+          showToast('真氣已竭！請等待時間回復或輸入兌換碼 123456');
+          el('modal-qi').classList.remove('hidden');
+          return false;
+        }
+        if (state.qi >= REGEN_CAP && state.qi - cost < REGEN_CAP) state.lastRegenAt = Date.now();
+        state.qi -= cost;
+        return true;
       }
-    };
 
-    $("btn-off-inf").onclick = () => {
-      state.isInfiniteQi = false;
-      save();
-      render();
-      refreshQiModal();
-      toast("已關閉無限真氣模式");
-    };
-  }
+      async function runAIStory(actionText, mode) {
+        const prompt = `你是繁體中文武俠文字RPG《射雕風雲錄》的說書人（AI DM），背景橫跨射雕前傳、正傳與後傳（注意：所有人物名稱已做一字改動以避版權，請務必沿用改名後的人名：郭青、黃絨、丘處玄、洪九公、黃藥士、歐陽峰、歐陽客、楊平、梅玄風、王重雲、曲四、楊越、小嵐女、李莫憂、金輪法皇、郭湘、一明、周伯達）。
+主角：${state.gender}「${state.name}」，時代：${state.era}，地點：${state.location}，境界：${computeRealm(state.power)}（修為 ${state.power}、俠義 ${state.karma}、軍功 ${state.merit}）。
+最近劇情：${state.history.slice(-2).map((h) => h.text).join('\n')}
+玩家本回合行動（模式：${mode}）：${actionText}
 
-  window.onload = () => {
-    bind();
-    const saved = load();
-    if (saved) state = saved;
-    else rollName();
-    render();
-  };
-})();
-</script>
+請根據玩家行動推進前傳/正傳/後傳主支線並反映角色成長，寫 150~230 字劇情，嚴格回傳 JSON（無 markdown）：
+{"era":"時代","location":"新地點","story":"劇情內容","powerDelta":5,"karmaDelta":0,"meritDelta":0,"choices":["選項1","選項2","選項3","選項4"]}`;
+
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.apiKey)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+          }
+        );
+        if (!res.ok) throw new Error('API Error');
+        const data = await res.json();
+        const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        return JSON.parse(rawText.replace(/```json|```/g, '').trim());
+      }
+
+      async function advanceTurn(actionText, mode, cost, choiceObj) {
+        if (!consumeQi(cost)) return;
+
+        // 檢查是否觸發終局結算
+        if (choiceObj && choiceObj.next === '__ENDING__') {
+          const endInfo = evaluateEnding(state);
+          state.ended = true;
+          state.history.push({ role: 'user', text: actionText });
+          state.history.push({ role: 'ai', text: `${endInfo.title}\n\n${endInfo.summary}` });
+          state.events.push(`終局：達成【${endInfo.title}】`);
+          el('ending-title').textContent = endInfo.title;
+          el('ending-summary').textContent = endInfo.summary;
+          saveState();
+          renderStatusBar();
+          renderStoryLog();
+          renderChoices();
+          updateQiUI();
+          return;
+        }
+
+        state.turn += 1;
+        state.history.push({ role: 'user', text: actionText });
+        renderStoryLog();
+        el('story-loading').classList.remove('hidden');
+
+        try {
+          if (choiceObj) {
+            if (choiceObj.hpDelta) state.hp = Math.max(1, Math.min(state.maxHp, state.hp + choiceObj.hpDelta));
+            if (choiceObj.silverDelta) state.silver = Math.max(0, state.silver + choiceObj.silverDelta);
+            if (choiceObj.powerDelta) state.power = Math.max(0, state.power + choiceObj.powerDelta);
+            if (choiceObj.karmaDelta) state.karma += choiceObj.karmaDelta;
+            if (choiceObj.meritDelta) state.merit += choiceObj.meritDelta;
+            if (choiceObj.intDelta) state.stats.int += choiceObj.intDelta;
+            if (choiceObj.strDelta) state.stats.str += choiceObj.strDelta;
+            if (choiceObj.luckDelta) state.stats.luck += choiceObj.luckDelta;
+            if (choiceObj.flag && !state.flags.includes(choiceObj.flag)) state.flags.push(choiceObj.flag);
+            if (choiceObj.addSkill && !state.skills.some((s) => s.name === choiceObj.addSkill.name)) {
+              state.skills.push(choiceObj.addSkill);
+              showToast(`領悟武學：${choiceObj.addSkill.name}`);
+            }
+          }
+
+          let nextText = '';
+          let nextChoices = [];
+          let nextLoc = state.location;
+
+          if (state.apiKey && state.apiKey.trim().length > 10) {
+            try {
+              const aiRes = await runAIStory(actionText, mode);
+              if (aiRes.era) state.era = aiRes.era;
+              nextLoc = aiRes.location || state.location;
+              nextText = aiRes.story;
+              if (aiRes.powerDelta) state.power += Number(aiRes.powerDelta) || 0;
+              if (aiRes.karmaDelta) state.karma += Number(aiRes.karmaDelta) || 0;
+              if (aiRes.meritDelta) state.merit += Number(aiRes.meritDelta) || 0;
+              nextChoices = (aiRes.choices || []).slice(0, 5).map((t) => ({ text: t }));
+            } catch (err) {
+              console.warn('AI fallback triggered', err);
+            }
+          }
+
+          if (!nextText) {
+            const targetKey = choiceObj && choiceObj.next && STORY_NODES[choiceObj.next] ? choiceObj.next : null;
+            if (targetKey) {
+              const node = STORY_NODES[targetKey];
+              state.currentNode = targetKey;
+              if (node.era) state.era = node.era;
+              if (node.branch) state.branch = node.branch;
+              nextLoc = node.location;
+              nextText = node.text(state);
+              nextChoices = node.choices;
+              if (node.addEvent && !state.events.includes(node.addEvent)) state.events.push(node.addEvent);
+              if (node.addNpc) {
+                node.addNpc.forEach((npc) => {
+                  if (!state.npcs.some((x) => x.name === npc.name)) state.npcs.push(npc);
+                });
+              }
+              if (node.addSkill && !state.skills.some((s) => s.name === node.addSkill.name)) {
+                state.skills.push(node.addSkill);
+                showToast(`領悟武學：${node.addSkill.name}`);
+              }
+            } else {
+              const dyn = generateDynamicFallback(actionText, mode);
+              nextLoc = dyn.loc;
+              nextText = dyn.body;
+              nextChoices = dyn.choices;
+              if (dyn.silverDelta) state.silver = Math.max(0, state.silver + dyn.silverDelta);
+              if (dyn.powerDelta) state.power += dyn.powerDelta;
+              if (dyn.karmaDelta) state.karma += dyn.karmaDelta;
+            }
+          }
+
+          state.location = nextLoc;
+          state.history.push({ role: 'ai', text: nextText });
+          state.currentChoices = nextChoices;
+        } finally {
+          el('story-loading').classList.add('hidden');
+          saveState();
+          renderStatusBar();
+          renderStoryLog();
+          renderChoices();
+          updateQiUI();
+        }
+      }
+
+      function handleChoice(idx) {
+        const c = state.currentChoices[idx];
+        if (!c) return;
+        advanceTurn(c.text || c, 'choice', 1, c);
+      }
+
+      function startGame() {
+        const nameInput = el('input-char-name').value.trim();
+        state.name = nameInput || '沈硯';
+        state.origin = el('input-origin').value.trim();
+        state.started = true;
+        state.ended = false;
+        state.turn = 1;
+        state.power = 10 + state.stats.str * 2 + state.stats.int * 2;
+        state.karma = 0;
+        state.merit = 0;
+        state.flags = [];
+
+        const worldSelect = el('select-world-mode');
+        state.worldMode = worldSelect ? worldSelect.value : 'shediao_pre';
+        const nodeMap = {
+          classic: 'classic_start',
+          shediao_pre: 'shediao_pre_start',
+          shediao: 'shediao_start',
+          shediao_seq: 'shediao_seq_start'
+        };
+        const startKey = nodeMap[state.worldMode] || 'shediao_pre_start';
+        state.currentNode = startKey;
+
+        const startNode = STORY_NODES[startKey];
+        state.era = startNode.era || '前傳・風雲初起';
+        state.branch = startNode.branch || '主線';
+        state.location = startNode.location;
+        const introPrefix = state.origin ? `【身世命格】${state.origin}\n\n` : '';
+        state.history = [{ role: 'ai', text: introPrefix + startNode.text(state) }];
+        state.currentChoices = startNode.choices;
+        state.npcs = (startNode.addNpc || []).slice();
+        state.events = [startNode.addEvent || '踏入射雕江湖。'];
+
+        saveState();
+        showPlayScreen();
+      }
+
+      function showPlayScreen() {
+        el('screen-create').classList.add('hidden');
+        el('screen-play').classList.remove('hidden');
+        if (state.ended) {
+          const endInfo = evaluateEnding(state);
+          el('ending-title').textContent = endInfo.title;
+          el('ending-summary').textContent = endInfo.summary;
+        }
+        renderStatusBar();
+        renderStoryLog();
+        renderChoices();
+        updateQiUI();
+      }
+
+      function openDrawer(type) {
+        const titleEl = el('drawer-title');
+        const bodyEl = el('drawer-body');
+        bodyEl.innerHTML = '';
+
+        if (type === 'status') {
+          titleEl.textContent = '📊 角色成長與因果總覽';
+          bodyEl.innerHTML = `
+            <div class="elevated-surface rounded-xl p-3.5 space-y-2">
+              <div class="flex justify-between"><span class="muted-text">當前時代</span><span class="font-bold accent-text">${state.era}</span></div>
+              <div class="flex justify-between"><span class="muted-text">武學境界</span><span class="font-bold">${computeRealm(state.power)}（修為 ${state.power}）</span></div>
+              <div class="flex justify-between"><span class="muted-text">江湖俠義</span><span class="font-bold">${state.karma}</span></div>
+              <div class="flex justify-between"><span class="muted-text">襄陽軍功</span><span class="font-bold">${state.merit}</span></div>
+              <div class="pt-2 border-t grid grid-cols-4 gap-2 text-center" style="border-color: var(--border-color);">
+                <div><div class="muted-text">膂力</div><div class="font-bold accent-text">${state.stats.str}</div></div>
+                <div><div class="muted-text">悟性</div><div class="font-bold accent-text">${state.stats.int}</div></div>
+                <div><div class="muted-text">福緣</div><div class="font-bold accent-text">${state.stats.luck}</div></div>
+                <div><div class="muted-text">魅力</div><div class="font-bold accent-text">${state.stats.cha}</div></div>
+              </div>
+            </div>
+            <div class="elevated-surface rounded-xl p-3 space-y-1">
+              <div class="font-bold accent-text">已觸發支線標記</div>
+              <div class="muted-text">${state.flags.length ? state.flags.join('、') : '尚未觸發特殊支線'}</div>
+            </div>`;
+        } else if (type === 'bag') {
+          titleEl.textContent = '🎒 背包與行囊（查閱不扣真氣）';
+          if (state.bag.length === 0) {
+            bodyEl.innerHTML = '<p class="muted-text py-4 text-center">行囊空空如也。</p>';
+          } else {
+            state.bag.forEach((item) => {
+              const row = document.createElement('div');
+              row.className = 'elevated-surface rounded-xl p-3 flex items-center justify-between gap-2';
+              row.innerHTML = `<div><div class="font-bold">${item.name} <span class="accent-text">×${item.qty}</span></div><div class="muted-text mt-0.5">${item.desc}</div></div>`;
+              if (item.name === '金瘡藥' || item.name === '乾糧') {
+                const useBtn = document.createElement('button');
+                useBtn.className = 'px-2.5 py-1 rounded-lg accent-soft-bg cursor-pointer shrink-0';
+                useBtn.textContent = '使用';
+                useBtn.addEventListener('click', () => {
+                  const heal = item.name === '金瘡藥' ? 20 : 10;
+                  state.hp = Math.min(state.maxHp, state.hp + heal);
+                  item.qty -= 1;
+                  if (item.qty <= 0) state.bag = state.bag.filter((i) => i.id !== item.id);
+                  saveState();
+                  renderStatusBar();
+                  openDrawer('bag');
+                  showToast(`使用了${item.name}，氣血恢復 ${heal} 點`);
+                });
+                row.appendChild(useBtn);
+              }
+              bodyEl.appendChild(row);
+            });
+          }
+        } else if (type === 'skills') {
+          titleEl.textContent = '🥋 所有武學（查閱不扣真氣）';
+          state.skills.forEach((sk) => {
+            const row = document.createElement('div');
+            row.className = 'elevated-surface rounded-xl p-3 flex items-center justify-between';
+            row.innerHTML = `<div><div class="font-bold">${sk.name}</div><div class="muted-text">${sk.type}</div></div><span class="px-2 py-0.5 rounded-full accent-soft-bg">${sk.realm}</span>`;
+            bodyEl.appendChild(row);
+          });
+        } else if (type === 'npcs') {
+          titleEl.textContent = '👥 江湖人物誌';
+          state.npcs.forEach((n) => {
+            const row = document.createElement('div');
+            row.className = 'elevated-surface rounded-xl p-3 space-y-1';
+            row.innerHTML = `<div class="flex justify-between"><span class="font-bold accent-text">${n.name}（${n.role}）</span><span class="muted-text">${n.relation}</span></div><div class="muted-text">${n.desc}</div>`;
+            bodyEl.appendChild(row);
+          });
+        } else if (type === 'events') {
+          titleEl.textContent = '📖 江湖大事記';
+          state.events.forEach((ev) => {
+            const row = document.createElement('div');
+            row.className = 'elevated-surface rounded-xl p-3';
+            row.textContent = ev;
+            bodyEl.appendChild(row);
+          });
+        }
+        el('modal-drawer').classList.remove('hidden');
+      }
+
+      // Event Bindings
+      document.querySelectorAll('.gender-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.gender = btn.dataset.gender;
+          document.querySelectorAll('.gender-btn').forEach((b) => {
+            b.className =
+              b.dataset.gender === state.gender
+                ? 'gender-btn py-2.5 rounded-xl text-sm font-medium accent-soft-bg cursor-pointer'
+                : 'gender-btn py-2.5 rounded-xl text-sm font-medium btn-choice cursor-pointer';
+          });
+        });
+      });
+
+      el('btn-random-name').addEventListener('click', () => {
+        el('input-char-name').value = RANDOM_NAMES[Math.floor(Math.random() * RANDOM_NAMES.length)];
+      });
+
+      el('btn-reroll-stats').addEventListener('click', () => {
+        state.stats = {
+          str: 1 + Math.floor(Math.random() * 3),
+          int: 1 + Math.floor(Math.random() * 4),
+          luck: Math.floor(Math.random() * 4),
+          cha: 1 + Math.floor(Math.random() * 3)
+        };
+        el('stat-str').textContent = state.stats.str;
+        el('stat-int').textContent = state.stats.int;
+        el('stat-luck').textContent = state.stats.luck;
+        el('stat-cha').textContent = state.stats.cha;
+      });
+
+      el('btn-enter-jianghu').addEventListener('click', startGame);
+
+      document.querySelectorAll('.action-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const target = tab.dataset.actionTab;
+          document.querySelectorAll('.action-tab').forEach((t) => {
+            t.className =
+              t.dataset.actionTab === target
+                ? 'action-tab px-3 py-1 rounded-lg text-xs font-medium accent-soft-bg cursor-pointer'
+                : 'action-tab px-3 py-1 rounded-lg text-xs font-medium btn-choice cursor-pointer';
+          });
+          el('panel-choices').classList.toggle('hidden', target !== 'choices');
+          el('panel-typing').classList.toggle('hidden', target !== 'typing');
+          el('panel-intent').classList.toggle('hidden', target !== 'intent');
+        });
+      });
+
+      el('btn-submit-typing').addEventListener('click', () => {
+        const val = el('input-typing').value.trim();
+        if (!val) return showToast('請輸入行動內容');
+        el('input-typing').value = '';
+        advanceTurn(val, 'typing', 2, null);
+      });
+
+      el('btn-clear-intent').addEventListener('click', () => { el('input-intent').value = ''; });
+
+      el('btn-submit-intent').addEventListener('click', () => {
+        const val = el('input-intent').value.trim();
+        if (!val) return showToast('請凝聚意念內容');
+        let cost = 3;
+        if (state.freeIntentLeft > 0) { cost = 0; state.freeIntentLeft -= 1; }
+        el('input-intent').value = '';
+        advanceTurn(val, 'intent', cost, null);
+      });
+
+      el('btn-continue-wander').addEventListener('click', () => {
+        state.ended = false;
+        state.currentChoices = [
+          { text: '重返嘉興醉仙樓與故人把酒言歡', next: 'shediao_start' },
+          { text: '前往終南山古墓靜修武學', next: 'seq_gumu' },
+          { text: '再赴襄陽城巡視邊防', next: 'seq_xiangyang' }
+        ];
+        saveState();
+        renderChoices();
+      });
+
+      el('btn-reincarnate').addEventListener('click', () => {
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        location.reload();
+      });
+
+      document.querySelectorAll('.drawer-btn').forEach((b) => {
+        b.addEventListener('click', () => openDrawer(b.dataset.drawer));
+      });
+
+      el('btn-qi-modal').addEventListener('click', () => { updateQiUI(); el('modal-qi').classList.remove('hidden'); });
+      el('btn-open-redeem-quick').addEventListener('click', () => { updateQiUI(); el('modal-qi').classList.remove('hidden'); });
+      el('btn-settings').addEventListener('click', () => {
+        el('input-api-key').value = state.apiKey || '';
+        el('modal-settings').classList.remove('hidden');
+      });
+      document.querySelectorAll('.close-modal').forEach((btn) => {
+        btn.addEventListener('click', () => el(btn.dataset.target).classList.add('hidden'));
+      });
+
+      el('btn-redeem').addEventListener('click', () => {
+        const code = el('input-redeem-code').value.trim().toUpperCase();
+        if (!code) return showToast('請輸入兌換碼');
+        if (code === '123456') {
+          state.unlimitedQi = true;
+          saveState();
+          updateQiUI();
+          el('input-redeem-code').value = '';
+          showToast('👑 管理員代碼生效！已開啟無限真氣模式');
+          return;
+        }
+        const GIFT_CODES = { BLADE888: 100, JIANGHU2026: 50 };
+        if (GIFT_CODES[code]) {
+          if (state.redeemedCodes.includes(code)) return showToast('此兌換碼已使用過了');
+          state.redeemedCodes.push(code);
+          state.qi += GIFT_CODES[code];
+          saveState();
+          updateQiUI();
+          el('input-redeem-code').value = '';
+          showToast(`🎁 兌換成功！獲得 ${GIFT_CODES[code]} 點永久真氣`);
+        } else {
+          showToast('無效的兌換碼');
+        }
+      });
+
+      el('btn-disable-admin').addEventListener('click', () => {
+        state.unlimitedQi = false;
+        state.lastRegenAt = Date.now();
+        saveState();
+        updateQiUI();
+        showToast('已關閉管理員無限真氣模式');
+      });
+
+      document.querySelectorAll('.theme-opt').forEach((b) => {
+        b.addEventListener('click', () => { state.theme = b.dataset.setTheme; applyThemeAndFont(); saveState(); });
+      });
+      document.querySelectorAll('.font-opt').forEach((b) => {
+        b.addEventListener('click', () => { state.fontSize = b.dataset.setFont; applyThemeAndFont(); saveState(); });
+      });
+
+      el('btn-save-api-key').addEventListener('click', () => {
+        state.apiKey = el('input-api-key').value.trim();
+        saveState();
+        showToast(state.apiKey ? '✅ 已儲存 Gemini API Key，將使用即時 AI 推演' : '已清除金鑰，改用內建劇本引擎');
+      });
+
+      el('btn-reset-game').addEventListener('click', () => {
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        location.reload();
+      });
+
+      loadState();
+      applyThemeAndFont();
+      processQiRegen();
+      updateQiUI();
+      if (state.started) showPlayScreen();
+      setInterval(updateQiUI, 1000);
+    })();
+  </script>
 </body>
 </html>
